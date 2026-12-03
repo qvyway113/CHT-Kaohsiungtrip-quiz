@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>員工旅遊手機闖關競賽</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --accent-bg: #fef3c7;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+      --shadow: 0 10px 25px rgba(15, 118, 110, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(160deg, #ecfeff 0%, #f0fdf4 50%, #fefce8 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 40px;
+    }
+
+    .container { max-width: 560px; margin: 0 auto; }
+    .container.wide { max-width: 960px; }
+
+    .header-banner {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .header-banner h1 { margin: 0; font-size: 1.45rem; }
+    .header-banner p { margin: 6px 0 0; font-size: 0.92rem; opacity: 0.92; }
+
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 2px solid #ccfbf1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .user-badge { font-weight: 700; color: var(--primary-dark); }
+    .score-pill {
+      background: var(--accent-bg);
+      color: #92400e;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.98rem; }
+    .form-control {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.05rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-ghost { background: #f1f5f9; color: var(--text); min-height: 44px; font-size: 0.95rem; }
+    .btn-sm { width: auto; min-height: 40px; padding: 8px 14px; font-size: 0.9rem; border-radius: 10px; }
+
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 60px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #f0fdfa; }
+    .option-btn.wrong { border-color: var(--danger); background: var(--danger-bg); animation: shake 0.35s; }
+    .option-btn.correct { border-color: var(--success); background: var(--success-bg); color: #14532d; }
+
+    .option-tag {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      font-weight: 700;
+      background: #f8fafc;
+      border-left: 5px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .alert {
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin: 12px 0;
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .alert-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-success { background: var(--success-bg); color: #166534; border: 1px solid #86efac; }
+
+    .celebrate-box { text-align: center; padding: 16px 8px; }
+    .celebrate-icon { font-size: 4rem; line-height: 1; margin-bottom: 10px; animation: pop 0.5s ease; }
+
+    .leader-hero {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(217, 119, 6, 0.28);
+      margin-bottom: 16px;
+    }
+    .leader-hero .crown { font-size: 2.8rem; line-height: 1; }
+    .leader-hero .label { font-size: 0.95rem; font-weight: 700; opacity: 0.95; margin-top: 6px; }
+    .leader-names { font-size: 1.55rem; font-weight: 900; margin: 10px 0 6px; line-height: 1.4; }
+    .leader-score {
+      display: inline-block;
+      background: rgba(255,255,255,0.22);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .rank-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    .rank-table th { text-align: left; padding: 10px 8px; background: #f1f5f9; color: #334155; font-size: 0.85rem; }
+    .rank-table td { padding: 12px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .rank-num { font-weight: 900; font-size: 1.05rem; width: 44px; text-align: center; }
+
+    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #10b981); border-radius: 999px; transition: width 0.4s ease; }
+
+    .status-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+    .status-clear { background: var(--success-bg); color: #166534; }
+    .status-play { background: #e0f2fe; color: #075985; }
+
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 16px; }
+    .qr-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .qr-card h3 { margin: 0; font-size: 1.05rem; color: var(--primary-dark); }
+    .qr-card .qr-sub { font-size: 0.82rem; color: var(--muted); word-break: break-all; }
+    .qr-box { padding: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; display: inline-block; }
+
+    .hidden { display: none !important; }
+    .loading-box { text-align: center; padding: 36px 16px; color: var(--muted); font-weight: 700; }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin 0.8s linear infinite;
+    }
+    .mt-12 { margin-top: 12px; }
+    .text-center { text-align: center; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  </style>
+</head>
+<body>
+  <div id="appContainer" class="container">
+    <div class="header-banner">
+      <h1>🚩 員工旅遊手機闖關競賽</h1>
+      <p>報到一次・同手機自動辨識・免重複輸入</p>
+    </div>
+
+    <!-- 尚未設定 GAS API 網址時的提醒卡片 -->
+    <div id="viewConfigError" class="card hidden">
+      <h2 class="card-title">⚙️ 尚未設定後端 API 網址</h2>
+      <div class="alert alert-danger">
+        請用文字編輯器開啟 <code>index.html</code>，找到最下方 <code>GAS_API_URL</code>，將您的 Google Apps Script 部署網址（結尾為 <code>/exec</code>）貼上並存檔重新上傳。
+      </div>
+    </div>
+
+    <!-- 登入者資訊列 -->
+    <div id="userBar" class="user-bar hidden">
+      <div class="user-badge" id="userBarName"></div>
+      <div class="score-pill" id="userBarScore">累計答對 0 題</div>
+    </div>
+
+    <!-- 載入中 -->
+    <div id="viewLoading" class="card loading-box">
+      <div class="spinner"></div>
+      <div id="loadingText">正在自動辨識您的手機身分...</div>
+    </div>
+
+    <!-- 頁面 1：賽前報到入口 -->
+    <div id="viewRegister" class="hidden">
+      <div id="registerFormCard" class="card">
+        <h2 class="card-title">📝 賽前參賽報到</h2>
+        <div class="alert alert-info" style="margin-top:0;">
+          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式），報到一次後，後續掃描所有關卡都會自動辨識您的身分，免重複輸入！
+        </div>
+
+        <div class="form-group">
+          <label for="regName">員工姓名</label>
+          <input id="regName" class="form-control" type="text" placeholder="例如：王小明" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="regEmpId">員工編號</label>
+          <input id="regEmpId" class="form-control" type="text" placeholder="例如：E001" autocomplete="off">
+        </div>
+
+        <div id="regError" class="alert alert-danger hidden"></div>
+
+        <button id="btnRegister" class="btn btn-primary" onclick="handleRegister()">
+          🚀 加入比賽並綁定此手機
+        </button>
+      </div>
+
+      <div id="registerDoneCard" class="card hidden">
+        <div class="celebrate-box">
+          <div class="celebrate-icon">🎉</div>
+          <h2 style="margin:0 0 8px; color:var(--primary-dark);">已完成報到並綁定手機！</h2>
+          <p id="welcomeMsg" style="font-size:1.05rem; line-height:1.6; margin:0 0 18px;"></p>
+          <button class="btn btn-accent" onclick="switchView('leaderboard')">
+            🏆 查看目前排行榜
+          </button>
+          <button class="btn btn-ghost mt-12" onclick="logoutUser()">
+            🔄 切換其他員工帳號
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頁面 2：各關卡答題頁 -->
+    <div id="viewStage" class="hidden">
+      <div id="stageLockedCard" class="card hidden">
+        <h2 class="card-title">🔒 請先確認參賽身分</h2>
+        <div class="alert alert-warning" style="margin-top:0;">
+          尚未偵測到此手機的報到紀錄（請確認全程使用手機原生相機掃碼，勿開無痕模式）。請選擇下方方式立即解鎖題目：
+        </div>
+
+        <div class="tab-row">
+          <button id="tabNewReg" class="tab-btn active" onclick="switchLockTab('new')">尚未報到（新加入）</button>
+          <button id="tabQuickLogin" class="tab-btn" onclick="switchLockTab('quick')">已報到（輸入工號找回）</button>
+        </div>
+
+        <div id="lockNewPanel">
+          <div class="form-group">
+            <label for="lockName">員工姓名</label>
+            <input id="lockName" class="form-control" type="text" placeholder="例如：王小明">
+          </div>
+          <div class="form-group">
+            <label for="lockEmpId">員工編號</label>
+            <input id="lockEmpId" class="form-control" type="text" placeholder="例如：E001">
+          </div>
+          <button id="btnLockRegister" class="btn btn-primary" onclick="handleInlineRegister()">
+            ✅ 立即報到並解鎖題目
+          </button>
+        </div>
+
+        <div id="lockQuickPanel" class="hidden">
+          <div class="form-group">
+            <label for="quickEmpId">請輸入您的員工編號</label>
+            <input id="quickEmpId" class="form-control" type="text" placeholder="例如：E001">
+          </div>
+          <button id="btnQuickLogin" class="btn btn-accent" onclick="handleQuickLogin()">
+            ⚡ 一秒找回進度並重新綁定此手機
+          </button>
+        </div>
+
+        <div id="lockError" class="alert alert-danger hidden"></div>
+      </div>
+
+      <div id="stageNotFoundCard" class="card hidden text-center">
+        <h2 class="card-title" style="justify-content:center;">⚠️ 找不到此關卡</h2>
+        <p id="stageNotFoundMsg" class="muted"></p>
+        <button class="btn btn-primary mt-12" onclick="switchView('register')">返回報到首頁</button>
+      </div>
+
+      <div id="stageCompletedCard" class="card hidden">
+        <div class="celebrate-box">
+          <div class="celebrate-icon">🏅</div>
+          <h2 id="completedTitle" style="margin:0 0 8px; color:var(--success);">您已完成本關卡！</h2>
+          <p id="completedDetail" style="font-size:1.05rem; margin:0 0 18px;"></p>
+          <button class="btn btn-accent" onclick="switchView('leaderboard')">
+            🏆 查看最新排行榜
+          </button>
+        </div>
+      </div>
+
+      <div id="stageQuizCard" class="card hidden">
+        <h2 id="stageTitle" class="card-title">📍 關卡題目</h2>
+        <div id="stageQuestion" class="question-text"></div>
+        <div id="stageOptions"></div>
+        <div id="stageFeedback" class="alert hidden"></div>
+      </div>
+    </div>
+
+    <!-- 頁面 3：即時排行榜 -->
+    <div id="viewLeaderboard" class="hidden">
+      <div class="leader-hero">
+        <div class="crown">👑</div>
+        <div class="label">目前領先王 ／ 答對最多題</div>
+        <div id="leaderNames" class="leader-names">載入中...</div>
+        <div id="leaderScore" class="leader-score">答對 0 題</div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <strong style="font-size:1.1rem;">📊 全體參賽即時排行</strong>
+            <div id="lbUpdatedAt" class="muted">最後更新：--:--:--</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label class="toggle-wrap">
+              <input id="autoRefreshToggle" type="checkbox" checked onchange="toggleAutoRefresh()">
+              每 15 秒更新
+            </label>
+            <button class="btn btn-outline btn-sm" onclick="loadLeaderboard(true)">🔄 更新</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">名次</th>
+                <th>員工姓名 / 編號</th>
+                <th>答對進度</th>
+                <th style="text-align:center;">狀態</th>
+              </tr>
+            </thead>
+            <tbody id="lbTableBody">
+              <tr><td colspan="4" class="text-center muted">讀取排行資料中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-12">
+          <button class="btn btn-ghost" onclick="switchView('register')">← 返回我的報到資訊</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頁面 4：工作人員 QR Code 產生後台 -->
+    <div id="viewAdmin" class="hidden">
+      <div class="card">
+        <h2 class="card-title">🛠️ 工作人員 QR Code 產生後台</h2>
+        <p class="muted" style="margin-top:0;">
+          以下 QR Code 自動對應此靜態網頁網址與 Google Sheet「題庫設定」所有關卡。若您於試算表新增題目，重新整理本頁即會自動長出新關卡 QR Code。
+        </p>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="adminBaseUrl">靜態前端網頁網址（自動帶入）</label>
+          <div style="display:flex; gap:8px;">
+            <input id="adminBaseUrl" class="form-control" type="text" placeholder="https://你的網站/index.html">
+            <button class="btn btn-primary btn-sm" onclick="renderAdminQRCodes()">重新產生</button>
+          </div>
+        </div>
+
+        <div id="qrGrid" class="qr-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * 【必填設定】請將下方單引號內的文字，替換成您的 GAS 部署網址（結尾為 /exec）
+     * 例如：const GAS_API_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+     * ========================================================================= */
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyqBAUcAR9by9gmNyugCggywSxPG99UncGS356b4dD-OJb2M0rPiowAStxNP51UFXL0tw/exec';
+
+    const USER_STORAGE_KEY = 'emp_trip_static_user_v1';
+    const DEVICE_STORAGE_KEY = 'emp_trip_static_device_v1';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentStageCode = (urlParams.get('stage') || '').trim();
+    let currentView = 'register';
+    if (urlParams.get('admin') === '1') {
+      currentView = 'admin';
+    } else if (urlParams.get('mode') === 'leaderboard') {
+      currentView = 'leaderboard';
+    } else if (currentStageCode) {
+      currentView = 'stage';
+    }
+
+    let autoRefreshTimer = null;
+    let adminStagesCache = [];
+    let isSubmitting = false;
+
+    /* ==================== GAS JSON API 呼叫封裝（徹底避開多帳號衝突） ==================== */
+    async function apiGet(params) {
+      const qs = new URLSearchParams(Object.assign({}, params, { _t: Date.now() })).toString();
+      const resp = await fetch(GAS_API_URL + '?' + qs, {
+        method: 'GET',
+        credentials: 'omit', // 關鍵：不帶入 Google 帳號 Cookie，100% 避開多帳號錯誤
+        redirect: 'follow'
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    }
+
+    async function apiPost(payload) {
+      const resp = await fetch(GAS_API_URL, {
+        method: 'POST',
+        credentials: 'omit', // 關鍵：不帶入 Google 帳號 Cookie
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // 避開 CORS Preflight
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    }
+
+    /* ==================== 第一方儲存（localStorage + Cookie 雙重備援） ==================== */
+    function setCookie(name, value, days) {
+      try {
+        const d = new Date();
+        d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+        document.cookie = name + '=' + encodeURIComponent(value) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+      } catch (e) {}
+    }
+
+    function getCookie(name) {
+      try {
+        const prefix = name + '=';
+        const parts = document.cookie.split(';');
+        for (let i = 0; i < parts.length; i++) {
+          const c = parts[i].trim();
+          if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function generateUUID() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 11);
+    }
+
+    function getOrCreateDeviceId() {
+      let devId = '';
+      try { devId = localStorage.getItem(DEVICE_STORAGE_KEY) || ''; } catch (e) {}
+      if (!devId) devId = getCookie(DEVICE_STORAGE_KEY);
+      if (!devId) devId = generateUUID();
+
+      try { localStorage.setItem(DEVICE_STORAGE_KEY, devId); } catch (e) {}
+      setCookie(DEVICE_STORAGE_KEY, devId, 14);
+      return devId;
+    }
+
+    const DEVICE_ID = getOrCreateDeviceId();
+
+    function saveLocalUser(user) {
+      const json = JSON.stringify(user);
+      try { localStorage.setItem(USER_STORAGE_KEY, json); } catch (e) {}
+      setCookie(USER_STORAGE_KEY, json, 14);
+    }
+
+    function getLocalUser() {
+      let raw = '';
+      try { raw = localStorage.getItem(USER_STORAGE_KEY) || ''; } catch (e) {}
+      if (!raw) raw = getCookie(USER_STORAGE_KEY);
+      try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+
+    function clearLocalUser() {
+      try { localStorage.removeItem(USER_STORAGE_KEY); } catch (e) {}
+      setCookie(USER_STORAGE_KEY, '', -1);
+    }
+
+    /* ==================== 共用介面控制 ==================== */
+    function showLoading(text) {
+      document.getElementById('loadingText').textContent = text || '載入中...';
+      document.getElementById('viewLoading').classList.remove('hidden');
+      ['viewRegister', 'viewStage', 'viewLeaderboard', 'viewAdmin'].forEach(function (id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function hideLoading() {
+      document.getElementById('viewLoading').classList.add('hidden');
+    }
+
+    function updateUserBar(empName, empId, totalCorrect, totalStages) {
+      const bar = document.getElementById('userBar');
+      if (!empId) {
+        bar.classList.add('hidden');
+        return;
+      }
+      document.getElementById('userBarName').textContent = '👤 ' + empName + '（' + empId + '）';
+      const suffix = totalStages ? (' / ' + totalStages + ' 題') : ' 題';
+      document.getElementById('userBarScore').textContent = '累計答對 ' + (totalCorrect || 0) + suffix;
+      bar.classList.remove('hidden');
+    }
+
+    function switchView(view) {
+      currentView = view;
+      stopAutoRefresh();
+
+      const container = document.getElementById('appContainer');
+      if (view === 'admin' || view === 'leaderboard') {
+        container.classList.add('wide');
+      } else {
+        container.classList.remove('wide');
+      }
+
+      if (view === 'register') initRegisterView();
+      else if (view === 'stage') initStageView();
+      else if (view === 'leaderboard') initLeaderboardView();
+      else if (view === 'admin') initAdminView();
+    }
+
+    /* ==================== 1. 賽前報到頁 ==================== */
+    async function initRegisterView() {
+      showLoading('正在確認您的報到狀態...');
+      const localUser = getLocalUser();
+      const localEmpId = localUser ? localUser.empId : '';
+
+      try {
+        const res = await apiGet({ action: 'session', empId: localEmpId, deviceId: DEVICE_ID });
+        hideLoading();
+        document.getElementById('viewRegister').classList.remove('hidden');
+
+        if (res && res.isRegistered) {
+          saveLocalUser({
+            empId: res.empId,
+            empName: res.empName,
+            totalCorrect: res.totalCorrect,
+            totalStages: res.totalStages
+          });
+          updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalStages);
+          document.getElementById('registerFormCard').classList.add('hidden');
+          document.getElementById('registerDoneCard').classList.remove('hidden');
+          document.getElementById('welcomeMsg').innerHTML =
+            '歡迎回來，<strong>' + escapeHtml(res.empName) + '（' + escapeHtml(res.empId) + '）</strong>！<br>' +
+            '您目前已累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalStages + '</strong> 題。<br>' +
+            '直接用手機相機掃描各關卡 QR Code 即可答題，免再輸入資料！';
+        } else {
+          updateUserBar('', '');
+          document.getElementById('registerFormCard').classList.remove('hidden');
+          document.getElementById('registerDoneCard').classList.add('hidden');
+        }
+      } catch (err) {
+        hideLoading();
+        document.getElementById('viewRegister').classList.remove('hidden');
+        document.getElementById('registerFormCard').classList.remove('hidden');
+        document.getElementById('registerDoneCard').classList.add('hidden');
+      }
+    }
+
+    async function handleRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const empId = document.getElementById('regEmpId').value.trim();
+      const errBox = document.getElementById('regError');
+      const btn = document.getElementById('btnRegister');
+
+      if (!name || !empId) {
+        errBox.textContent = '請完整輸入「員工姓名」與「員工編號」！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '報到與手機綁定中...';
+
+      try {
+        const res = await apiPost({ action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID });
+        btn.disabled = false;
+        btn.textContent = '🚀 加入比賽並綁定此手機';
+
+        if (!res || !res.success) {
+          errBox.textContent = (res && res.message) || '報到失敗，請再試一次。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          totalCorrect: res.totalCorrect,
+          totalStages: res.totalStages
+        });
+        initRegisterView();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '🚀 加入比賽並綁定此手機';
+        errBox.textContent = '連線發生錯誤：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logoutUser() {
+      clearLocalUser();
+      document.getElementById('regName').value = '';
+      document.getElementById('regEmpId').value = '';
+      updateUserBar('', '');
+      document.getElementById('registerFormCard').classList.remove('hidden');
+      document.getElementById('registerDoneCard').classList.add('hidden');
+    }
+
+    /* ==================== 2. 各關卡答題頁 ==================== */
+    function switchLockTab(tab) {
+      document.getElementById('lockError').classList.add('hidden');
+      if (tab === 'new') {
+        document.getElementById('tabNewReg').classList.add('active');
+        document.getElementById('tabQuickLogin').classList.remove('active');
+        document.getElementById('lockNewPanel').classList.remove('hidden');
+        document.getElementById('lockQuickPanel').classList.add('hidden');
+      } else {
+        document.getElementById('tabNewReg').classList.remove('active');
+        document.getElementById('tabQuickLogin').classList.add('active');
+        document.getElementById('lockNewPanel').classList.add('hidden');
+        document.getElementById('lockQuickPanel').classList.remove('hidden');
+      }
+    }
+
+    async function initStageView() {
+      showLoading('正在自動辨識您的手機身分並載入題目...');
+      const localUser = getLocalUser();
+      const localEmpId = localUser ? localUser.empId : '';
+
+      try {
+        const res = await apiGet({
+          action: 'stage',
+          stageCode: currentStageCode,
+          empId: localEmpId,
+          deviceId: DEVICE_ID
+        });
+        hideLoading();
+        document.getElementById('viewStage').classList.remove('hidden');
+        ['stageLockedCard', 'stageNotFoundCard', 'stageCompletedCard', 'stageQuizCard'].forEach(function (id) {
+          document.getElementById(id).classList.add('hidden');
+        });
+
+        if (!res || res.notFound) {
+          document.getElementById('stageNotFoundMsg').textContent = (res && res.message) || '找不到關卡。';
+          document.getElementById('stageNotFoundCard').classList.remove('hidden');
+          return;
+        }
+
+        if (!res.isRegistered) {
+          updateUserBar('', '');
+          document.getElementById('stageLockedCard').classList.remove('hidden');
+          return;
+        }
+
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          totalCorrect: res.totalCorrect,
+          totalStages: res.totalStages
+        });
+        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalStages);
+
+        if (res.alreadyCompleted) {
+          document.getElementById('completedTitle').textContent = '您已完成「' + res.stage.name + '」關卡！';
+          document.getElementById('completedDetail').innerHTML =
+            '目前累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalStages + '</strong> 題，快去挑戰其他關卡或看看排名吧！';
+          document.getElementById('stageCompletedCard').classList.remove('hidden');
+          return;
+        }
+
+        renderQuizCard(res.stage);
+      } catch (err) {
+        hideLoading();
+        document.getElementById('viewStage').classList.remove('hidden');
+        document.getElementById('stageNotFoundMsg').textContent = '載入失敗：' + err.message;
+        document.getElementById('stageNotFoundCard').classList.remove('hidden');
+      }
+    }
+
+    async function handleInlineRegister() {
+      const name = document.getElementById('lockName').value.trim();
+      const empId = document.getElementById('lockEmpId').value.trim();
+      const errBox = document.getElementById('lockError');
+      const btn = document.getElementById('btnLockRegister');
+
+      if (!name || !empId) {
+        errBox.textContent = '請輸入員工姓名與員工編號！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '報到中...';
+
+      try {
+        const res = await apiPost({ action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID });
+        btn.disabled = false;
+        btn.textContent = '✅ 立即報到並解鎖題目';
+        if (!res || !res.success) {
+          errBox.textContent = (res && res.message) || '報到失敗。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          totalCorrect: res.totalCorrect,
+          totalStages: res.totalStages
+        });
+        initStageView();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '✅ 立即報到並解鎖題目';
+        errBox.textContent = '連線錯誤：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleQuickLogin() {
+      const empId = document.getElementById('quickEmpId').value.trim();
+      const errBox = document.getElementById('lockError');
+      const btn = document.getElementById('btnQuickLogin');
+
+      if (!empId) {
+        errBox.textContent = '請輸入您的員工編號！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '正在找回進度...';
+
+      try {
+        const res = await apiPost({ action: 'quickLogin', empId: empId, deviceId: DEVICE_ID });
+        btn.disabled = false;
+        btn.textContent = '⚡ 一秒找回進度並重新綁定此手機';
+        if (!res || !res.success) {
+          errBox.textContent = (res && res.message) || '找不到此工號。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          totalCorrect: res.totalCorrect,
+          totalStages: res.totalStages
+        });
+        initStageView();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '⚡ 一秒找回進度並重新綁定此手機';
+        errBox.textContent = '連線錯誤：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function renderQuizCard(stage) {
+      document.getElementById('stageTitle').textContent = '📍 關卡：' + stage.name;
+      document.getElementById('stageQuestion').textContent = stage.question;
+
+      const feedback = document.getElementById('stageFeedback');
+      feedback.className = 'alert hidden';
+      feedback.textContent = '';
+
+      const optionsBox = document.getElementById('stageOptions');
+      optionsBox.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      stage.options.forEach(function (optText, idx) {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = '<span class="option-tag">' + (labels[idx] || (idx + 1)) + '</span><span>' + escapeHtml(optText) + '</span>';
+        btn.onclick = function () { handleAnswerClick(optText, btn); };
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById('stageQuizCard').classList.remove('hidden');
+    }
+
+    async function handleAnswerClick(selectedOption, clickedBtn) {
+      if (isSubmitting) return;
+      const user = getLocalUser();
+      const localEmpId = user ? user.empId : '';
+
+      isSubmitting = true;
+      const allBtns = document.querySelectorAll('#stageOptions .option-btn');
+      allBtns.forEach(function (b) { b.disabled = true; });
+
+      const feedback = document.getElementById('stageFeedback');
+      feedback.className = 'alert alert-warning';
+      feedback.textContent = '⏳ 正在核對答案...';
+
+      try {
+        const res = await apiPost({
+          action: 'submitAnswer',
+          empId: localEmpId,
+          deviceId: DEVICE_ID,
+          stageCode: currentStageCode,
+          selectedOption: selectedOption
+        });
+        isSubmitting = false;
+
+        if (!res || !res.success) {
+          allBtns.forEach(function (b) { b.disabled = false; });
+          feedback.className = 'alert alert-danger';
+          feedback.textContent = (res && res.message) || '送出失敗，請重試。';
+          if (res && res.needRegister) initStageView();
+          return;
+        }
+
+        if (!res.correct) {
+          allBtns.forEach(function (b) { b.disabled = false; });
+          clickedBtn.classList.add('wrong');
+          setTimeout(function () { clickedBtn.classList.remove('wrong'); }, 500);
+          feedback.className = 'alert alert-danger';
+          feedback.textContent = '💡 ' + res.message;
+          return;
+        }
+
+        clickedBtn.classList.add('correct');
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          totalCorrect: res.totalCorrect,
+          totalStages: res.totalStages
+        });
+        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalStages);
+
+        setTimeout(function () {
+          document.getElementById('stageQuizCard').classList.add('hidden');
+          document.getElementById('completedTitle').textContent = '🎉 恭喜過關！「' + res.stageName + '」答對了！';
+          document.getElementById('completedDetail').innerHTML =
+            '成績已自動寫入統計表！<br>您目前累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalStages + '</strong> 題。';
+          document.getElementById('stageCompletedCard').classList.remove('hidden');
+        }, 450);
+      } catch (err) {
+        isSubmitting = false;
+        allBtns.forEach(function (b) { b.disabled = false; });
+        feedback.className = 'alert alert-danger';
+        feedback.textContent = '網路連線異常，請再點一次：' + err.message;
+      }
+    }
+
+    /* ==================== 3. 即時排行榜頁 ==================== */
+    function initLeaderboardView() {
+      ['viewRegister', 'viewStage', 'viewAdmin'].forEach(function (id) {
+        document.getElementById(id).classList.add('hidden');
+      });
+      loadLeaderboard(true);
+      toggleAutoRefresh();
+    }
+
+    async function loadLeaderboard(showLoader) {
+      if (showLoader) showLoading('正在更新即時戰況...');
+
+      try {
+        const res = await apiGet({ action: 'leaderboard' });
+        hideLoading();
+        document.getElementById('viewLeaderboard').classList.remove('hidden');
+        if (!res || !res.success) return;
+
+        document.getElementById('lbUpdatedAt').textContent =
+          '最後更新：' + res.updatedAt + '（共 ' + res.totalParticipants + ' 人參賽）';
+
+        if (res.leaders && res.leaders.length > 0) {
+          const leaderHtml = res.leaders.map(function (l) {
+            return escapeHtml(l.empName) + ' <span style="font-size:1rem;opacity:0.9;">(' + escapeHtml(l.empId) + ')</span>';
+          }).join('<br>');
+          document.getElementById('leaderNames').innerHTML = leaderHtml;
+          document.getElementById('leaderScore').textContent =
+            '目前最高：答對 ' + res.maxScore + ' / ' + res.totalStages + ' 題' + (res.leaders.length > 1 ? '（並列第一）' : '');
+        } else {
+          document.getElementById('leaderNames').textContent = '尚無人答對題目';
+          document.getElementById('leaderScore').textContent = '快掃碼搶下第一分！';
+        }
+
+        const tbody = document.getElementById('lbTableBody');
+        if (!res.rankings || res.rankings.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center muted">目前尚未有員工報到參賽</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = res.rankings.map(function (row) {
+          const pct = row.totalStages > 0 ? Math.min(100, Math.round((row.correctCount / row.totalStages) * 100)) : 0;
+          const medal = row.rank === 1 ? '🥇' : (row.rank === 2 ? '🥈' : (row.rank === 3 ? '🥉' : row.rank));
+          const statusHtml = row.isAllClear
+            ? '<span class="status-tag status-clear">全部通關</span>'
+            : '<span class="status-tag status-play">進行中</span>';
+
+          return '<tr>' +
+            '<td class="rank-num">' + medal + '</td>' +
+            '<td><strong>' + escapeHtml(row.empName) + '</strong><div class="muted">' + escapeHtml(row.empId) + '</div></td>' +
+            '<td style="min-width:130px;">' +
+              '<div><strong>' + row.correctCount + ' / ' + row.totalStages + ' 題</strong> <span class="muted">(' + escapeHtml(row.lastCorrectTimeText) + ')</span></div>' +
+              '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+            '</td>' +
+            '<td style="text-align:center;">' + statusHtml + '</td>' +
+          '</tr>';
+        }).join('');
+      } catch (err) {
+        hideLoading();
+        document.getElementById('viewLeaderboard').classList.remove('hidden');
+        document.getElementById('lbUpdatedAt').textContent = '更新失敗：' + err.message;
+      }
+    }
+
+    function toggleAutoRefresh() {
+      stopAutoRefresh();
+      const checked = document.getElementById('autoRefreshToggle').checked;
+      if (checked && currentView === 'leaderboard') {
+        autoRefreshTimer = setInterval(function () {
+          if (currentView === 'leaderboard') loadLeaderboard(false);
+        }, 15000);
+      }
+    }
+
+    function stopAutoRefresh() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+    }
+
+    /* ==================== 4. 工作人員 QR Code 後台 ==================== */
+    async function initAdminView() {
+      showLoading('正在讀取題庫並準備 QR Code...');
+      updateUserBar('', '');
+
+      try {
+        const res = await apiGet({ action: 'admin' });
+        hideLoading();
+        document.getElementById('viewAdmin').classList.remove('hidden');
+        if (!res || !res.success) return;
+
+        adminStagesCache = res.stages || [];
+        // 自動帶入目前的靜態網頁網址（不含 ?admin=1）
+        const currentStaticUrl = window.location.origin + window.location.pathname;
+        document.getElementById('adminBaseUrl').value = currentStaticUrl;
+        renderAdminQRCodes();
+      } catch (err) {
+        hideLoading();
+        document.getElementById('viewAdmin').classList.remove('hidden');
+        alert('讀取後台資料失敗：' + err.message);
+      }
+    }
+
+    function renderAdminQRCodes() {
+      const baseUrl = document.getElementById('adminBaseUrl').value.trim().replace(/\?.*$/, '');
+      const grid = document.getElementById('qrGrid');
+      grid.innerHTML = '';
+
+      if (!baseUrl || baseUrl.startsWith('file://')) {
+        grid.innerHTML = '<div class="alert alert-warning">請先將 index.html 上傳至 GitHub Pages 或 Netlify 後，再用公開 https:// 網址開啟 ?admin=1 產生 QR Code。</div>';
+        return;
+      }
+
+      const items = [
+        {
+          id: 'qr-register',
+          title: '【必掃】賽前報到入口',
+          subtitle: '請用手機原生相機掃此碼報到',
+          url: baseUrl + '?mode=register',
+          filename: '00_賽前報到入口_QRCode.png'
+        },
+        {
+          id: 'qr-leaderboard',
+          title: '【戰況】即時排行榜',
+          subtitle: '隨時查看目前答對最多題的領先王',
+          url: baseUrl + '?mode=leaderboard',
+          filename: '99_即時排行榜_QRCode.png'
+        }
+      ];
+
+      adminStagesCache.forEach(function (st) {
+        items.push({
+          id: 'qr-stage-' + st.code,
+          title: '第 ' + st.index + ' 關：' + st.name,
+          subtitle: '關卡代碼：' + st.code,
+          url: baseUrl + '?stage=' + encodeURIComponent(st.code),
+          filename: '關卡_' + st.index + '_' + st.name + '_QRCode.png'
+        });
+      });
+
+      items.forEach(function (item) {
+        const card = document.createElement('div');
+        card.className = 'qr-card';
+        card.innerHTML =
+          '<h3>' + escapeHtml(item.title) + '</h3>' +
+          '<div class="qr-box" id="' + item.id + '"></div>' +
+          '<div class="qr-sub">' + escapeHtml(item.subtitle) + '</div>' +
+          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="downloadQRWithLabel(\'' + item.id + '\', \'' + escapeAttr(item.title) + '\', \'' + escapeAttr(item.filename) + '\')">⬇️ 下載高解析度圖片</button>';
+        grid.appendChild(card);
+
+        new QRCode(document.getElementById(item.id), {
+          text: item.url,
+          width: 240,
+          height: 240,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      });
+    }
+
+    function downloadQRWithLabel(boxId, titleText, filename) {
+      const box = document.getElementById(boxId);
+      const sourceCanvas = box.querySelector('canvas');
+      const sourceImg = box.querySelector('img');
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 420;
+      outCanvas.height = 500;
+      const ctx = outCanvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 26px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(titleText, outCanvas.width / 2, 52);
+
+      const drawAndSave = function (imgObj) {
+        ctx.drawImage(imgObj, 50, 80, 320, 320);
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 18px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText('請使用手機原生相機掃描參加闖關', outCanvas.width / 2, 445);
+
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = outCanvas.toDataURL('image/png');
+        link.click();
+      };
+
+      if (sourceCanvas) drawAndSave(sourceCanvas);
+      else if (sourceImg) drawAndSave(sourceImg);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    window.onload = function () {
+      if (!GAS_API_URL || GAS_API_URL.indexOf('https://script.google.com/') !== 0) {
+        hideLoading();
+        document.getElementById('viewConfigError').classList.remove('hidden');
+        return;
+      }
+      switchView(currentView);
+    };
+  </script>
+</body>
+</html>
