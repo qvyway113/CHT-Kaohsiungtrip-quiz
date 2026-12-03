@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>員工旅遊手機闖關競賽＆幸運輪盤抽獎</title>
+  <title>員工旅遊手機闖關競賽</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -38,17 +38,67 @@
     .container { max-width: 560px; margin: 0 auto; }
     .container.wide { max-width: 960px; }
 
+    /* 頂部主視覺：左側大字活動主題＋下方主辦單位，右側（右上角）品牌 Logo */
     .header-banner {
       background: linear-gradient(135deg, #0f766e, #0284c7);
       color: #fff;
       border-radius: var(--radius);
-      padding: 20px 18px;
-      text-align: center;
+      padding: 18px 18px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
     }
-    .header-banner h1 { margin: 0; font-size: 1.4rem; }
-    .header-banner p { margin: 6px 0 0; font-size: 0.9rem; opacity: 0.92; }
+    .header-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .header-banner h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+      word-break: break-word;
+    }
+    .header-organizer {
+      margin: 8px 0 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      opacity: 0.95;
+      line-height: 1.4;
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 8px;
+    }
+    .header-logo-wrap {
+      flex-shrink: 0;
+      align-self: flex-start;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header-logo {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      display: block;
+    }
+
+    @media (max-width: 420px) {
+      .header-banner { padding: 15px 14px; gap: 10px; }
+      .header-banner h1 { font-size: 1.32rem; }
+      .header-organizer { font-size: 0.86rem; }
+      .header-logo { width: 64px; height: 64px; }
+    }
 
     .user-bar {
       display: flex;
@@ -370,9 +420,15 @@
 </head>
 <body>
   <div id="appContainer" class="container">
+    <!-- 頂部橫幅：左側活動主題＋下方主辦單位，右上角中華電信 ESG Logo -->
     <div class="header-banner">
-      <h1>🚩 員工旅遊三大關卡闖關賽</h1>
-      <p>旗山老街・內門紫竹寺・順賢宮｜全通關抽好禮</p>
+      <div class="header-text">
+        <h1 id="headerTitle">員工旅遊手機闖關競賽</h1>
+        <div id="headerOrganizer" class="header-organizer">主辦單位：高雄營運處第一企業客戶科</div>
+      </div>
+      <div class="header-logo-wrap">
+        <img id="headerLogo" class="header-logo" src="data:image/jpeg;base64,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" alt="中華電信 ESG Logo">
+      </div>
     </div>
 
     <!-- 未設定 API 提醒 -->
@@ -400,7 +456,7 @@
       <div id="registerFormCard" class="card">
         <h2 class="card-title">📝 賽前參賽報到</h2>
         <div class="alert alert-info" style="margin-top:0;">
-          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式），報到一次後，掃描旗山老街、內門紫竹寺、順賢宮 QR Code 皆會自動辨識身分！
+          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式），報到一次後，掃描各關卡 QR Code 皆會自動辨識身分！
         </div>
 
         <div class="form-group">
@@ -513,13 +569,11 @@
       <div class="card">
         <h2 class="card-title" style="justify-content:center;">🎡 通關專屬・幸運抽獎輪盤</h2>
 
-        <!-- 尚未達標鎖定提示 -->
         <div id="raffleLockedBox" class="hidden text-center">
           <div class="alert alert-warning" id="raffleLockedMsg"></div>
           <button class="btn btn-primary mt-12" onclick="switchView('leaderboard')">查看排行榜與進度</button>
         </div>
 
-        <!-- 已經抽過獎顯示結果 -->
         <div id="raffleDoneBox" class="celebrate-box hidden">
           <div class="celebrate-icon">🎁</div>
           <h2 style="margin:0 0 8px; color:#b45309;">恭喜您抽中好禮！</h2>
@@ -529,7 +583,6 @@
           <button class="btn btn-primary mt-12" onclick="switchView('leaderboard')">🏆 查看排行榜</button>
         </div>
 
-        <!-- 輪盤本體 -->
         <div id="raffleWheelBox" class="hidden">
           <div class="wheel-stage">
             <div class="wheel-pointer"></div>
@@ -593,12 +646,36 @@
       </div>
     </div>
 
-    <!-- 頁面 5：工作人員 QR Code 後台 -->
+    <!-- 頁面 5：工作人員主控台 (?admin=1) -->
     <div id="viewAdmin" class="hidden">
+      <!-- 主控台第一區塊：活動主題與主辦單位設定 -->
+      <div class="card">
+        <h2 class="card-title">⚙️ 活動主題與主辦單位設定</h2>
+        <p class="muted" style="margin-top:0;">
+          儲存後會立即同步至雲端，所有員工手機掃描 QR Code 開啟網頁時都會自動顯示最新設定的活動主題與主辦單位。
+        </p>
+
+        <div class="form-group">
+          <label for="cfgEventTitle">活動主題（顯示於左上角大字）</label>
+          <input id="cfgEventTitle" class="form-control" type="text" placeholder="例如：旗山內門員工旅遊闖關競賽">
+        </div>
+        <div class="form-group">
+          <label for="cfgOrganizer">主辦單位（顯示於主題下方）</label>
+          <input id="cfgOrganizer" class="form-control" type="text" placeholder="例如：高雄營運處第一企業客戶科">
+        </div>
+
+        <div id="cfgMsg" class="alert hidden"></div>
+
+        <button id="btnSaveConfig" class="btn btn-success" onclick="handleSaveConfig()">
+          💾 儲存設定並同步至所有手機
+        </button>
+      </div>
+
+      <!-- 主控台第二區塊：QR Code 產生器 -->
       <div class="card">
         <h2 class="card-title">🛠️ 工作人員 QR Code 產生後台</h2>
         <p class="muted" style="margin-top:0;">
-          以下自動對應靜態網址與三大關卡（旗山老街、內門紫竹寺、順賢宮）、幸運抽獎輪盤與即時排行榜 QR Code。
+          以下自動對應靜態網址與三大關卡、幸運抽獎輪盤與即時排行榜 QR Code。
         </p>
 
         <div class="form-group" style="margin-bottom:10px;">
@@ -622,6 +699,12 @@
 
     const USER_STORAGE_KEY = 'emp_trip_v3_user';
     const DEVICE_STORAGE_KEY = 'emp_trip_v3_device';
+    const CONFIG_STORAGE_KEY = 'emp_trip_v3_config';
+
+    const DEFAULT_CONFIG = {
+      eventTitle: '員工旅遊手機闖關競賽',
+      organizer: '高雄營運處第一企業客戶科'
+    };
 
     const urlParams = new URLSearchParams(window.location.search);
     let currentStageCode = (urlParams.get('stage') || '').trim();
@@ -645,12 +728,51 @@
     let isSpinning = false;
     const WHEEL_COLORS = ['#0f766e', '#f59e0b', '#0284c7', '#64748b', '#10b981', '#ec4899'];
 
+    /* ==================== 活動主題與主辦單位套用 ==================== */
+    function applyEventConfig(cfg) {
+      if (!cfg) return;
+      const title = (cfg.eventTitle || '').trim() || DEFAULT_CONFIG.eventTitle;
+      const org = (cfg.organizer || '').trim() || DEFAULT_CONFIG.organizer;
+
+      document.title = title;
+      document.getElementById('headerTitle').textContent = title;
+      const orgEl = document.getElementById('headerOrganizer');
+      orgEl.textContent = org.indexOf('主辦') === 0 ? org : ('主辦單位：' + org);
+
+      try {
+        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ eventTitle: title, organizer: org }));
+      } catch (e) {}
+
+      // 若目前在主控台頁面，同步回填輸入框（避免覆蓋正在編輯的內容）
+      const titleInput = document.getElementById('cfgEventTitle');
+      const orgInput = document.getElementById('cfgOrganizer');
+      if (titleInput && document.activeElement !== titleInput && !titleInput.dataset.dirty) {
+        titleInput.value = title;
+      }
+      if (orgInput && document.activeElement !== orgInput && !orgInput.dataset.dirty) {
+        orgInput.value = org;
+      }
+    }
+
+    function loadCachedConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+        if (raw) {
+          applyEventConfig(JSON.parse(raw));
+          return;
+        }
+      } catch (e) {}
+      applyEventConfig(DEFAULT_CONFIG);
+    }
+
     /* ==================== API 封裝 ==================== */
     async function apiGet(params) {
       const qs = new URLSearchParams(Object.assign({}, params, { _t: Date.now() })).toString();
       const resp = await fetch(GAS_API_URL + '?' + qs, { method: 'GET', credentials: 'omit', redirect: 'follow' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      return await resp.json();
+      const data = await resp.json();
+      if (data && data.config) applyEventConfig(data.config);
+      return data;
     }
 
     async function apiPost(payload) {
@@ -662,7 +784,9 @@
         body: JSON.stringify(payload)
       });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      return await resp.json();
+      const data = await resp.json();
+      if (data && data.config) applyEventConfig(data.config);
+      return data;
     }
 
     /* ==================== 本地記憶（localStorage + Cookie） ==================== */
@@ -890,7 +1014,6 @@
       const questions = res.questions || [];
       const doneSet = res.completedQuestionIds || {};
 
-      // 找出本關尚未答對的第一題
       let nextQ = null;
       let doneCount = 0;
       for (let i = 0; i < questions.length; i++) {
@@ -899,7 +1022,6 @@
       }
 
       if (!nextQ) {
-        // 本關 5 題全部答完
         document.getElementById('stageQuizCard').classList.add('hidden');
         const isAllClear = res.totalQuestions > 0 && res.totalCorrect >= res.totalQuestions;
         document.getElementById('completedTitle').textContent = '「' + res.stageName + '」' + questions.length + ' 題全數過關！';
@@ -1071,7 +1193,7 @@
 
         if (!res || !res.isRegistered) {
           updateUserBar('', '');
-          document.getElementById('raffleLockedMsg').textContent = '您尚未完成賽前報到，請先掃描報到 QR Code 加入比賽並完成 15 題闖關！';
+          document.getElementById('raffleLockedMsg').textContent = '您尚未完成賽前報到，請先掃描報到 QR Code 加入比賽並完成全部題目！';
           document.getElementById('raffleLockedBox').classList.remove('hidden');
           return;
         }
@@ -1172,7 +1294,6 @@
           return;
         }
 
-        // 找出中獎項目在輪盤的索引並計算精準停止角度（指針位於正上方 -PI/2）
         let targetIndex = 0;
         for (let i = 0; i < wheelPrizes.length; i++) {
           if (wheelPrizes[i].code === res.prizeCode) {
@@ -1199,7 +1320,6 @@
         function animate(now) {
           const elapsed = now - startTime;
           const t = Math.min(1, elapsed / duration);
-          // Ease-out cubic
           const ease = 1 - Math.pow(1 - t, 3);
           currentWheelRotation = startRot + (finalRot - startRot) * ease;
           drawWheel(currentWheelRotation);
@@ -1304,15 +1424,28 @@
       if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
     }
 
-    /* ==================== 5. 工作人員 QR Code 後台 ==================== */
+    /* ==================== 5. 工作人員主控台 (?admin=1) ==================== */
     async function initAdminView() {
-      showLoading('正在讀取三大關卡並準備 QR Code...');
+      showLoading('正在讀取活動設定與三大關卡...');
       updateUserBar('', '');
+
+      const titleInput = document.getElementById('cfgEventTitle');
+      const orgInput = document.getElementById('cfgOrganizer');
+      titleInput.dataset.dirty = '';
+      orgInput.dataset.dirty = '';
+      titleInput.oninput = function () { titleInput.dataset.dirty = '1'; };
+      orgInput.oninput = function () { orgInput.dataset.dirty = '1'; };
+
       try {
         const res = await apiGet({ action: 'admin' });
         hideLoading();
         document.getElementById('viewAdmin').classList.remove('hidden');
         if (!res || !res.success) return;
+
+        if (res.config) {
+          titleInput.value = res.config.eventTitle || DEFAULT_CONFIG.eventTitle;
+          orgInput.value = res.config.organizer || DEFAULT_CONFIG.organizer;
+        }
 
         adminStagesCache = res.stages || [];
         document.getElementById('adminBaseUrl').value = window.location.origin + window.location.pathname;
@@ -1321,6 +1454,52 @@
         hideLoading();
         document.getElementById('viewAdmin').classList.remove('hidden');
         alert('讀取後台失敗：' + err.message);
+      }
+    }
+
+    async function handleSaveConfig() {
+      const titleInput = document.getElementById('cfgEventTitle');
+      const orgInput = document.getElementById('cfgOrganizer');
+      const eventTitle = titleInput.value.trim();
+      const organizer = orgInput.value.trim();
+      const msgBox = document.getElementById('cfgMsg');
+      const btn = document.getElementById('btnSaveConfig');
+
+      if (!eventTitle || !organizer) {
+        msgBox.className = 'alert alert-danger';
+        msgBox.textContent = '請完整輸入「活動主題」與「主辦單位」！';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在儲存並同步至雲端...';
+      msgBox.className = 'alert hidden';
+
+      try {
+        const res = await apiPost({
+          action: 'saveConfig',
+          eventTitle: eventTitle,
+          organizer: organizer
+        });
+        btn.disabled = false;
+        btn.textContent = '💾 儲存設定並同步至所有手機';
+
+        if (!res || !res.success) {
+          msgBox.className = 'alert alert-danger';
+          msgBox.textContent = (res && res.message) || '儲存失敗，請確認 GAS 已更新部署。';
+          return;
+        }
+
+        titleInput.dataset.dirty = '';
+        orgInput.dataset.dirty = '';
+        applyEventConfig(res.config || { eventTitle: eventTitle, organizer: organizer });
+        msgBox.className = 'alert alert-success';
+        msgBox.textContent = '✅ 已成功儲存！所有員工手機重新開啟或掃描 QR Code 時都會立即顯示最新標題與主辦單位。';
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '💾 儲存設定並同步至所有手機';
+        msgBox.className = 'alert alert-danger';
+        msgBox.textContent = '儲存失敗：' + err.message;
       }
     }
 
@@ -1336,7 +1515,7 @@
 
       const items = [
         { id: 'qr-register', title: '【必掃】賽前報到入口', subtitle: '請用手機原生相機掃此碼報到', url: baseUrl + '?mode=register', filename: '00_賽前報到入口_QRCode.png' },
-        { id: 'qr-raffle', title: '【通關】幸運輪盤抽獎', subtitle: '15 題全部答對者掃碼抽獎', url: baseUrl + '?mode=raffle', filename: '88_幸運輪盤抽獎_QRCode.png' },
+        { id: 'qr-raffle', title: '【通關】幸運輪盤抽獎', subtitle: '全部題目答對者掃碼抽獎', url: baseUrl + '?mode=raffle', filename: '88_幸運輪盤抽獎_QRCode.png' },
         { id: 'qr-leaderboard', title: '【戰況】即時排行榜', subtitle: '隨時查看目前領先王與抽獎結果', url: baseUrl + '?mode=leaderboard', filename: '99_即時排行榜_QRCode.png' }
       ];
 
@@ -1404,6 +1583,7 @@
     }
 
     window.onload = function () {
+      loadCachedConfig();
       if (!GAS_API_URL || GAS_API_URL.indexOf('https://script.google.com/') !== 0) {
         hideLoading();
         document.getElementById('viewConfigError').classList.remove('hidden');
