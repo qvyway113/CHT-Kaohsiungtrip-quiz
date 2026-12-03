@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>員工旅遊手機闖關競賽</title>
+  <title>員工旅遊手機闖關競賽＆幸運輪盤抽獎</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --primary: #0f766e;
       --primary-dark: #115e59;
       --accent: #f59e0b;
+      --accent-dark: #d97706;
       --accent-bg: #fef3c7;
       --success: #16a34a;
       --success-bg: #dcfce7;
@@ -31,7 +32,7 @@
       background: linear-gradient(160deg, #ecfeff 0%, #f0fdf4 50%, #fefce8 100%);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 40px;
+      padding: 16px 14px 44px;
     }
 
     .container { max-width: 560px; margin: 0 auto; }
@@ -46,8 +47,8 @@
       box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
-    .header-banner h1 { margin: 0; font-size: 1.45rem; }
-    .header-banner p { margin: 6px 0 0; font-size: 0.92rem; opacity: 0.92; }
+    .header-banner h1 { margin: 0; font-size: 1.4rem; }
+    .header-banner p { margin: 6px 0 0; font-size: 0.9rem; opacity: 0.92; }
 
     .user-bar {
       display: flex;
@@ -69,7 +70,7 @@
       font-weight: 800;
       padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       white-space: nowrap;
     }
 
@@ -84,7 +85,7 @@
 
     .card-title {
       margin: 0 0 12px;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       color: var(--primary-dark);
       display: flex;
       align-items: center;
@@ -105,10 +106,10 @@
 
     .btn {
       width: 100%;
-      min-height: 54px;
+      min-height: 52px;
       border: none;
       border-radius: 14px;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -121,44 +122,47 @@
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
     .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
     .btn-ghost { background: #f1f5f9; color: var(--text); min-height: 44px; font-size: 0.95rem; }
     .btn-sm { width: auto; min-height: 40px; padding: 8px 14px; font-size: 0.9rem; border-radius: 10px; }
 
-    .tab-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
     .tab-btn {
       padding: 11px 10px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: #f8fafc;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       color: var(--muted);
       cursor: pointer;
     }
-    .tab-btn.active {
-      border-color: var(--primary);
-      background: #f0fdfa;
-      color: var(--primary-dark);
+    .tab-btn.active { border-color: var(--primary); background: #f0fdfa; color: var(--primary-dark); }
+
+    .stage-progress-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
 
     .option-btn {
       width: 100%;
-      min-height: 60px;
+      min-height: 58px;
       margin-bottom: 12px;
       background: #f8fafc;
       color: var(--text);
       border: 2px solid #cbd5e1;
       border-radius: 14px;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
-      padding: 14px 16px;
+      padding: 13px 16px;
       text-align: left;
       cursor: pointer;
       display: flex;
@@ -183,14 +187,14 @@
     }
 
     .question-text {
-      font-size: 1.2rem;
+      font-size: 1.16rem;
       line-height: 1.6;
       font-weight: 700;
       background: #f8fafc;
       border-left: 5px solid var(--primary);
       padding: 14px 16px;
       border-radius: 10px;
-      margin: 12px 0 18px;
+      margin: 8px 0 16px;
     }
 
     .alert {
@@ -206,9 +210,76 @@
     .alert-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
     .alert-success { background: var(--success-bg); color: #166534; border: 1px solid #86efac; }
 
-    .celebrate-box { text-align: center; padding: 16px 8px; }
-    .celebrate-icon { font-size: 4rem; line-height: 1; margin-bottom: 10px; animation: pop 0.5s ease; }
+    .celebrate-box { text-align: center; padding: 14px 6px; }
+    .celebrate-icon { font-size: 3.8rem; line-height: 1; margin-bottom: 10px; animation: pop 0.5s ease; }
 
+    /* 幸運抽獎輪盤 */
+    .wheel-stage {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      margin: 14px auto 20px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #dc2626;
+      z-index: 10;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+    }
+    #wheelCanvas {
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      border: 6px solid #fff;
+      display: block;
+    }
+    .wheel-center-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: #b45309;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      pointer-events: none;
+    }
+
+    .prize-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .prize-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .prize-chip strong { display: block; color: var(--text); margin-bottom: 2px; }
+    .prize-chip span { color: var(--primary); font-weight: 800; }
+    .prize-chip.empty { opacity: 0.5; text-decoration: line-through; }
+
+    /* 排行榜 */
     .leader-hero {
       background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
       color: #fff;
@@ -218,15 +289,15 @@
       box-shadow: 0 12px 28px rgba(217, 119, 6, 0.28);
       margin-bottom: 16px;
     }
-    .leader-hero .crown { font-size: 2.8rem; line-height: 1; }
+    .leader-hero .crown { font-size: 2.6rem; line-height: 1; }
     .leader-hero .label { font-size: 0.95rem; font-weight: 700; opacity: 0.95; margin-top: 6px; }
-    .leader-names { font-size: 1.55rem; font-weight: 900; margin: 10px 0 6px; line-height: 1.4; }
+    .leader-names { font-size: 1.5rem; font-weight: 900; margin: 10px 0 6px; line-height: 1.4; }
     .leader-score {
       display: inline-block;
       background: rgba(255,255,255,0.22);
       padding: 6px 16px;
       border-radius: 999px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
     }
 
@@ -248,17 +319,18 @@
       cursor: pointer;
     }
 
-    .rank-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-    .rank-table th { text-align: left; padding: 10px 8px; background: #f1f5f9; color: #334155; font-size: 0.85rem; }
-    .rank-table td { padding: 12px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    .rank-num { font-weight: 900; font-size: 1.05rem; width: 44px; text-align: center; }
+    .rank-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .rank-table th { text-align: left; padding: 10px 6px; background: #f1f5f9; color: #334155; font-size: 0.83rem; }
+    .rank-table td { padding: 11px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .rank-num { font-weight: 900; font-size: 1rem; width: 40px; text-align: center; }
 
-    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .progress-track { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #10b981); border-radius: 999px; transition: width 0.4s ease; }
 
-    .status-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+    .status-tag { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
     .status-clear { background: var(--success-bg); color: #166534; }
     .status-play { background: #e0f2fe; color: #075985; }
+    .status-prize { background: #fef3c7; color: #92400e; }
 
     .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 16px; }
     .qr-card {
@@ -299,28 +371,28 @@
 <body>
   <div id="appContainer" class="container">
     <div class="header-banner">
-      <h1>🚩 員工旅遊手機闖關競賽</h1>
-      <p>報到一次・同手機自動辨識・免重複輸入</p>
+      <h1>🚩 員工旅遊三大關卡闖關賽</h1>
+      <p>旗山老街・內門紫竹寺・順賢宮｜全通關抽好禮</p>
     </div>
 
-    <!-- 尚未設定 GAS API 網址時的提醒卡片 -->
+    <!-- 未設定 API 提醒 -->
     <div id="viewConfigError" class="card hidden">
       <h2 class="card-title">⚙️ 尚未設定後端 API 網址</h2>
       <div class="alert alert-danger">
-        請用文字編輯器開啟 <code>index.html</code>，找到最下方 <code>GAS_API_URL</code>，將您的 Google Apps Script 部署網址（結尾為 <code>/exec</code>）貼上並存檔重新上傳。
+        請開啟 <code>index.html</code> 找到 <code>GAS_API_URL</code>，填入您的 Google Apps Script 部署網址（結尾 <code>/exec</code>）後存檔重新上傳。
       </div>
     </div>
 
     <!-- 登入者資訊列 -->
     <div id="userBar" class="user-bar hidden">
       <div class="user-badge" id="userBarName"></div>
-      <div class="score-pill" id="userBarScore">累計答對 0 題</div>
+      <div class="score-pill" id="userBarScore">累計答對 0 / 15 題</div>
     </div>
 
     <!-- 載入中 -->
     <div id="viewLoading" class="card loading-box">
       <div class="spinner"></div>
-      <div id="loadingText">正在自動辨識您的手機身分...</div>
+      <div id="loadingText">正在載入活動資料...</div>
     </div>
 
     <!-- 頁面 1：賽前報到入口 -->
@@ -328,7 +400,7 @@
       <div id="registerFormCard" class="card">
         <h2 class="card-title">📝 賽前參賽報到</h2>
         <div class="alert alert-info" style="margin-top:0;">
-          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式），報到一次後，後續掃描所有關卡都會自動辨識您的身分，免重複輸入！
+          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式），報到一次後，掃描旗山老街、內門紫竹寺、順賢宮 QR Code 皆會自動辨識身分！
         </div>
 
         <div class="form-group">
@@ -351,8 +423,12 @@
         <div class="celebrate-box">
           <div class="celebrate-icon">🎉</div>
           <h2 style="margin:0 0 8px; color:var(--primary-dark);">已完成報到並綁定手機！</h2>
-          <p id="welcomeMsg" style="font-size:1.05rem; line-height:1.6; margin:0 0 18px;"></p>
-          <button class="btn btn-accent" onclick="switchView('leaderboard')">
+          <p id="welcomeMsg" style="font-size:1.02rem; line-height:1.6; margin:0 0 16px;"></p>
+
+          <button id="btnGoRaffleFromReg" class="btn btn-accent hidden" style="margin-bottom:10px;" onclick="switchView('raffle')">
+            🎡 全部通關！立即前往幸運輪盤抽獎
+          </button>
+          <button class="btn btn-primary" onclick="switchView('leaderboard')">
             🏆 查看目前排行榜
           </button>
           <button class="btn btn-ghost mt-12" onclick="logoutUser()">
@@ -362,17 +438,17 @@
       </div>
     </div>
 
-    <!-- 頁面 2：各關卡答題頁 -->
+    <!-- 頁面 2：各關卡答題頁（每關 5 題） -->
     <div id="viewStage" class="hidden">
       <div id="stageLockedCard" class="card hidden">
         <h2 class="card-title">🔒 請先確認參賽身分</h2>
         <div class="alert alert-warning" style="margin-top:0;">
-          尚未偵測到此手機的報到紀錄（請確認全程使用手機原生相機掃碼，勿開無痕模式）。請選擇下方方式立即解鎖題目：
+          尚未偵測到此手機的報到紀錄，請選擇下方方式立即解鎖本關卡：
         </div>
 
         <div class="tab-row">
           <button id="tabNewReg" class="tab-btn active" onclick="switchLockTab('new')">尚未報到（新加入）</button>
-          <button id="tabQuickLogin" class="tab-btn" onclick="switchLockTab('quick')">已報到（輸入工號找回）</button>
+          <button id="tabQuickLogin" class="tab-btn" onclick="switchLockTab('quick')">已報到（工號找回）</button>
         </div>
 
         <div id="lockNewPanel">
@@ -395,7 +471,7 @@
             <input id="quickEmpId" class="form-control" type="text" placeholder="例如：E001">
           </div>
           <button id="btnQuickLogin" class="btn btn-accent" onclick="handleQuickLogin()">
-            ⚡ 一秒找回進度並重新綁定此手機
+            ⚡ 一秒找回進度並綁定手機
           </button>
         </div>
 
@@ -411,9 +487,13 @@
       <div id="stageCompletedCard" class="card hidden">
         <div class="celebrate-box">
           <div class="celebrate-icon">🏅</div>
-          <h2 id="completedTitle" style="margin:0 0 8px; color:var(--success);">您已完成本關卡！</h2>
-          <p id="completedDetail" style="font-size:1.05rem; margin:0 0 18px;"></p>
-          <button class="btn btn-accent" onclick="switchView('leaderboard')">
+          <h2 id="completedTitle" style="margin:0 0 8px; color:var(--success);">本關卡 5 題全部過關！</h2>
+          <p id="completedDetail" style="font-size:1.02rem; line-height:1.6; margin:0 0 18px;"></p>
+
+          <button id="btnGoRaffleFromStage" class="btn btn-accent hidden" style="margin-bottom:10px;" onclick="switchView('raffle')">
+            🎡 恭喜全數 15 題通關！立即轉動抽獎輪盤
+          </button>
+          <button class="btn btn-primary" onclick="switchView('leaderboard')">
             🏆 查看最新排行榜
           </button>
         </div>
@@ -421,19 +501,59 @@
 
       <div id="stageQuizCard" class="card hidden">
         <h2 id="stageTitle" class="card-title">📍 關卡題目</h2>
+        <div id="stageStepBadge" class="stage-progress-badge">本關進度：第 1 / 5 題</div>
         <div id="stageQuestion" class="question-text"></div>
         <div id="stageOptions"></div>
         <div id="stageFeedback" class="alert hidden"></div>
       </div>
     </div>
 
-    <!-- 頁面 3：即時排行榜 -->
+    <!-- 頁面 3：幸運抽獎輪盤頁 -->
+    <div id="viewRaffle" class="hidden">
+      <div class="card">
+        <h2 class="card-title" style="justify-content:center;">🎡 通關專屬・幸運抽獎輪盤</h2>
+
+        <!-- 尚未達標鎖定提示 -->
+        <div id="raffleLockedBox" class="hidden text-center">
+          <div class="alert alert-warning" id="raffleLockedMsg"></div>
+          <button class="btn btn-primary mt-12" onclick="switchView('leaderboard')">查看排行榜與進度</button>
+        </div>
+
+        <!-- 已經抽過獎顯示結果 -->
+        <div id="raffleDoneBox" class="celebrate-box hidden">
+          <div class="celebrate-icon">🎁</div>
+          <h2 style="margin:0 0 8px; color:#b45309;">恭喜您抽中好禮！</h2>
+          <div id="raffleWonPrize" style="font-size:1.55rem; font-weight:900; color:#dc2626; margin:12px 0;"></div>
+          <p class="muted" id="raffleWonTime"></p>
+          <div class="alert alert-info">請出示此畫面給現場工作人員核銷領取獎品！</div>
+          <button class="btn btn-primary mt-12" onclick="switchView('leaderboard')">🏆 查看排行榜</button>
+        </div>
+
+        <!-- 輪盤本體 -->
+        <div id="raffleWheelBox" class="hidden">
+          <div class="wheel-stage">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="310" height="310"></canvas>
+            <div class="wheel-center-dot">GO!</div>
+          </div>
+
+          <button id="btnSpin" class="btn btn-accent" onclick="handleSpinWheel()">
+            🎯 開始轉動幸運輪盤！
+          </button>
+
+          <div id="raffleError" class="alert alert-danger hidden"></div>
+          <div id="prizeStockGrid" class="prize-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頁面 4：即時排行榜 -->
     <div id="viewLeaderboard" class="hidden">
       <div class="leader-hero">
         <div class="crown">👑</div>
         <div class="label">目前領先王 ／ 答對最多題</div>
         <div id="leaderNames" class="leader-names">載入中...</div>
-        <div id="leaderScore" class="leader-score">答對 0 題</div>
+        <div id="leaderScore" class="leader-score">答對 0 / 15 題</div>
       </div>
 
       <div class="card">
@@ -458,7 +578,7 @@
                 <th style="text-align:center;">名次</th>
                 <th>員工姓名 / 編號</th>
                 <th>答對進度</th>
-                <th style="text-align:center;">狀態</th>
+                <th style="text-align:center;">通關 / 獎品</th>
               </tr>
             </thead>
             <tbody id="lbTableBody">
@@ -473,12 +593,12 @@
       </div>
     </div>
 
-    <!-- 頁面 4：工作人員 QR Code 產生後台 -->
+    <!-- 頁面 5：工作人員 QR Code 後台 -->
     <div id="viewAdmin" class="hidden">
       <div class="card">
         <h2 class="card-title">🛠️ 工作人員 QR Code 產生後台</h2>
         <p class="muted" style="margin-top:0;">
-          以下 QR Code 自動對應此靜態網頁網址與 Google Sheet「題庫設定」所有關卡。若您於試算表新增題目，重新整理本頁即會自動長出新關卡 QR Code。
+          以下自動對應靜態網址與三大關卡（旗山老街、內門紫竹寺、順賢宮）、幸運抽獎輪盤與即時排行榜 QR Code。
         </p>
 
         <div class="form-group" style="margin-bottom:10px;">
@@ -497,36 +617,38 @@
   <script>
     /* =========================================================================
      * 【必填設定】請將下方單引號內的文字，替換成您的 GAS 部署網址（結尾為 /exec）
-     * 例如：const GAS_API_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
      * ========================================================================= */
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyqBAUcAR9by9gmNyugCggywSxPG99UncGS356b4dD-OJb2M0rPiowAStxNP51UFXL0tw/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxGD4P7NbEDURplQVsxDXp7okGmNiPh19tyb6jkCrtXigf8vh3z2PSG0W_XhKUNtHFF5Q/exec';
 
-    const USER_STORAGE_KEY = 'emp_trip_static_user_v1';
-    const DEVICE_STORAGE_KEY = 'emp_trip_static_device_v1';
+    const USER_STORAGE_KEY = 'emp_trip_v3_user';
+    const DEVICE_STORAGE_KEY = 'emp_trip_v3_device';
 
     const urlParams = new URLSearchParams(window.location.search);
     let currentStageCode = (urlParams.get('stage') || '').trim();
     let currentView = 'register';
-    if (urlParams.get('admin') === '1') {
-      currentView = 'admin';
-    } else if (urlParams.get('mode') === 'leaderboard') {
-      currentView = 'leaderboard';
-    } else if (currentStageCode) {
-      currentView = 'stage';
-    }
+    if (urlParams.get('admin') === '1') currentView = 'admin';
+    else if (urlParams.get('mode') === 'leaderboard') currentView = 'leaderboard';
+    else if (urlParams.get('mode') === 'raffle') currentView = 'raffle';
+    else if (currentStageCode) currentView = 'stage';
 
     let autoRefreshTimer = null;
     let adminStagesCache = [];
     let isSubmitting = false;
 
-    /* ==================== GAS JSON API 呼叫封裝（徹底避開多帳號衝突） ==================== */
+    // 關卡題目狀態
+    let currentStageData = null;
+    let currentQuestionObj = null;
+
+    // 輪盤狀態
+    let wheelPrizes = [];
+    let currentWheelRotation = 0;
+    let isSpinning = false;
+    const WHEEL_COLORS = ['#0f766e', '#f59e0b', '#0284c7', '#64748b', '#10b981', '#ec4899'];
+
+    /* ==================== API 封裝 ==================== */
     async function apiGet(params) {
       const qs = new URLSearchParams(Object.assign({}, params, { _t: Date.now() })).toString();
-      const resp = await fetch(GAS_API_URL + '?' + qs, {
-        method: 'GET',
-        credentials: 'omit', // 關鍵：不帶入 Google 帳號 Cookie，100% 避開多帳號錯誤
-        redirect: 'follow'
-      });
+      const resp = await fetch(GAS_API_URL + '?' + qs, { method: 'GET', credentials: 'omit', redirect: 'follow' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return await resp.json();
     }
@@ -534,20 +656,20 @@
     async function apiPost(payload) {
       const resp = await fetch(GAS_API_URL, {
         method: 'POST',
-        credentials: 'omit', // 關鍵：不帶入 Google 帳號 Cookie
+        credentials: 'omit',
         redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // 避開 CORS Preflight
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       return await resp.json();
     }
 
-    /* ==================== 第一方儲存（localStorage + Cookie 雙重備援） ==================== */
+    /* ==================== 本地記憶（localStorage + Cookie） ==================== */
     function setCookie(name, value, days) {
       try {
         const d = new Date();
-        d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+        d.setTime(d.getTime() + (days * 86400000));
         document.cookie = name + '=' + encodeURIComponent(value) + ';expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
       } catch (e) {}
     }
@@ -564,17 +686,15 @@
       return '';
     }
 
-    function generateUUID() {
-      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-      return 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 11);
-    }
-
     function getOrCreateDeviceId() {
       let devId = '';
       try { devId = localStorage.getItem(DEVICE_STORAGE_KEY) || ''; } catch (e) {}
       if (!devId) devId = getCookie(DEVICE_STORAGE_KEY);
-      if (!devId) devId = generateUUID();
-
+      if (!devId) {
+        devId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : ('dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 11));
+      }
       try { localStorage.setItem(DEVICE_STORAGE_KEY, devId); } catch (e) {}
       setCookie(DEVICE_STORAGE_KEY, devId, 14);
       return devId;
@@ -600,11 +720,11 @@
       setCookie(USER_STORAGE_KEY, '', -1);
     }
 
-    /* ==================== 共用介面控制 ==================== */
+    /* ==================== 共用介面 ==================== */
     function showLoading(text) {
       document.getElementById('loadingText').textContent = text || '載入中...';
       document.getElementById('viewLoading').classList.remove('hidden');
-      ['viewRegister', 'viewStage', 'viewLeaderboard', 'viewAdmin'].forEach(function (id) {
+      ['viewRegister', 'viewStage', 'viewRaffle', 'viewLeaderboard', 'viewAdmin'].forEach(function (id) {
         document.getElementById(id).classList.add('hidden');
       });
     }
@@ -613,31 +733,27 @@
       document.getElementById('viewLoading').classList.add('hidden');
     }
 
-    function updateUserBar(empName, empId, totalCorrect, totalStages) {
+    function updateUserBar(empName, empId, totalCorrect, totalQuestions) {
       const bar = document.getElementById('userBar');
       if (!empId) {
         bar.classList.add('hidden');
         return;
       }
       document.getElementById('userBarName').textContent = '👤 ' + empName + '（' + empId + '）';
-      const suffix = totalStages ? (' / ' + totalStages + ' 題') : ' 題';
-      document.getElementById('userBarScore').textContent = '累計答對 ' + (totalCorrect || 0) + suffix;
+      document.getElementById('userBarScore').textContent = '累計答對 ' + (totalCorrect || 0) + ' / ' + (totalQuestions || 15) + ' 題';
       bar.classList.remove('hidden');
     }
 
     function switchView(view) {
       currentView = view;
       stopAutoRefresh();
-
       const container = document.getElementById('appContainer');
-      if (view === 'admin' || view === 'leaderboard') {
-        container.classList.add('wide');
-      } else {
-        container.classList.remove('wide');
-      }
+      if (view === 'admin' || view === 'leaderboard') container.classList.add('wide');
+      else container.classList.remove('wide');
 
       if (view === 'register') initRegisterView();
       else if (view === 'stage') initStageView();
+      else if (view === 'raffle') initRaffleView();
       else if (view === 'leaderboard') initLeaderboardView();
       else if (view === 'admin') initAdminView();
     }
@@ -654,19 +770,17 @@
         document.getElementById('viewRegister').classList.remove('hidden');
 
         if (res && res.isRegistered) {
-          saveLocalUser({
-            empId: res.empId,
-            empName: res.empName,
-            totalCorrect: res.totalCorrect,
-            totalStages: res.totalStages
-          });
-          updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalStages);
+          saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+          updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions);
           document.getElementById('registerFormCard').classList.add('hidden');
           document.getElementById('registerDoneCard').classList.remove('hidden');
+
+          const isAllClear = res.totalQuestions > 0 && res.totalCorrect >= res.totalQuestions;
+          document.getElementById('btnGoRaffleFromReg').classList.toggle('hidden', !isAllClear);
           document.getElementById('welcomeMsg').innerHTML =
             '歡迎回來，<strong>' + escapeHtml(res.empName) + '（' + escapeHtml(res.empId) + '）</strong>！<br>' +
-            '您目前已累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalStages + '</strong> 題。<br>' +
-            '直接用手機相機掃描各關卡 QR Code 即可答題，免再輸入資料！';
+            '目前已累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalQuestions + '</strong> 題。' +
+            (isAllClear ? '<br><strong style="color:#d97706;">🎉 您已全數通關，可以進入抽獎輪盤囉！</strong>' : '<br>直接用手機相機掃描各關卡 QR Code 即可答題！');
         } else {
           updateUserBar('', '');
           document.getElementById('registerFormCard').classList.remove('hidden');
@@ -700,23 +814,17 @@
         const res = await apiPost({ action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID });
         btn.disabled = false;
         btn.textContent = '🚀 加入比賽並綁定此手機';
-
         if (!res || !res.success) {
-          errBox.textContent = (res && res.message) || '報到失敗，請再試一次。';
+          errBox.textContent = (res && res.message) || '報到失敗。';
           errBox.classList.remove('hidden');
           return;
         }
-        saveLocalUser({
-          empId: res.empId,
-          empName: res.empName,
-          totalCorrect: res.totalCorrect,
-          totalStages: res.totalStages
-        });
+        saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
         initRegisterView();
       } catch (err) {
         btn.disabled = false;
         btn.textContent = '🚀 加入比賽並綁定此手機';
-        errBox.textContent = '連線發生錯誤：' + err.message;
+        errBox.textContent = '連線錯誤：' + err.message;
         errBox.classList.remove('hidden');
       }
     }
@@ -730,34 +838,22 @@
       document.getElementById('registerDoneCard').classList.add('hidden');
     }
 
-    /* ==================== 2. 各關卡答題頁 ==================== */
+    /* ==================== 2. 各關卡答題頁（每關 5 題循序作答） ==================== */
     function switchLockTab(tab) {
       document.getElementById('lockError').classList.add('hidden');
-      if (tab === 'new') {
-        document.getElementById('tabNewReg').classList.add('active');
-        document.getElementById('tabQuickLogin').classList.remove('active');
-        document.getElementById('lockNewPanel').classList.remove('hidden');
-        document.getElementById('lockQuickPanel').classList.add('hidden');
-      } else {
-        document.getElementById('tabNewReg').classList.remove('active');
-        document.getElementById('tabQuickLogin').classList.add('active');
-        document.getElementById('lockNewPanel').classList.add('hidden');
-        document.getElementById('lockQuickPanel').classList.remove('hidden');
-      }
+      document.getElementById('tabNewReg').classList.toggle('active', tab === 'new');
+      document.getElementById('tabQuickLogin').classList.toggle('active', tab === 'quick');
+      document.getElementById('lockNewPanel').classList.toggle('hidden', tab !== 'new');
+      document.getElementById('lockQuickPanel').classList.toggle('hidden', tab !== 'quick');
     }
 
     async function initStageView() {
-      showLoading('正在自動辨識您的手機身分並載入題目...');
+      showLoading('正在載入關卡題目...');
       const localUser = getLocalUser();
       const localEmpId = localUser ? localUser.empId : '';
 
       try {
-        const res = await apiGet({
-          action: 'stage',
-          stageCode: currentStageCode,
-          empId: localEmpId,
-          deviceId: DEVICE_ID
-        });
+        const res = await apiGet({ action: 'stage', stageCode: currentStageCode, empId: localEmpId, deviceId: DEVICE_ID });
         hideLoading();
         document.getElementById('viewStage').classList.remove('hidden');
         ['stageLockedCard', 'stageNotFoundCard', 'stageCompletedCard', 'stageQuizCard'].forEach(function (id) {
@@ -765,7 +861,7 @@
         });
 
         if (!res || res.notFound) {
-          document.getElementById('stageNotFoundMsg').textContent = (res && res.message) || '找不到關卡。';
+          document.getElementById('stageNotFoundMsg').textContent = (res && res.message) || '找不到此關卡。';
           document.getElementById('stageNotFoundCard').classList.remove('hidden');
           return;
         }
@@ -776,23 +872,11 @@
           return;
         }
 
-        saveLocalUser({
-          empId: res.empId,
-          empName: res.empName,
-          totalCorrect: res.totalCorrect,
-          totalStages: res.totalStages
-        });
-        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalStages);
+        currentStageData = res;
+        saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions);
 
-        if (res.alreadyCompleted) {
-          document.getElementById('completedTitle').textContent = '您已完成「' + res.stage.name + '」關卡！';
-          document.getElementById('completedDetail').innerHTML =
-            '目前累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalStages + '</strong> 題，快去挑戰其他關卡或看看排名吧！';
-          document.getElementById('stageCompletedCard').classList.remove('hidden');
-          return;
-        }
-
-        renderQuizCard(res.stage);
+        renderNextQuestionInStage();
       } catch (err) {
         hideLoading();
         document.getElementById('viewStage').classList.remove('hidden');
@@ -801,88 +885,37 @@
       }
     }
 
-    async function handleInlineRegister() {
-      const name = document.getElementById('lockName').value.trim();
-      const empId = document.getElementById('lockEmpId').value.trim();
-      const errBox = document.getElementById('lockError');
-      const btn = document.getElementById('btnLockRegister');
+    function renderNextQuestionInStage() {
+      const res = currentStageData;
+      const questions = res.questions || [];
+      const doneSet = res.completedQuestionIds || {};
 
-      if (!name || !empId) {
-        errBox.textContent = '請輸入員工姓名與員工編號！';
-        errBox.classList.remove('hidden');
+      // 找出本關尚未答對的第一題
+      let nextQ = null;
+      let doneCount = 0;
+      for (let i = 0; i < questions.length; i++) {
+        if (doneSet[questions[i].questionId]) doneCount++;
+        else if (!nextQ) nextQ = questions[i];
+      }
+
+      if (!nextQ) {
+        // 本關 5 題全部答完
+        document.getElementById('stageQuizCard').classList.add('hidden');
+        const isAllClear = res.totalQuestions > 0 && res.totalCorrect >= res.totalQuestions;
+        document.getElementById('completedTitle').textContent = '「' + res.stageName + '」' + questions.length + ' 題全數過關！';
+        document.getElementById('completedDetail').innerHTML =
+          '您目前三關合計已答對 <strong>' + res.totalCorrect + ' / ' + res.totalQuestions + '</strong> 題。' +
+          (isAllClear ? '<br><strong style="color:#d97706;">🎉 恭喜全部通關！立即點下方按鈕進入幸運抽獎輪盤！</strong>' : '<br>快去尋找其他關卡 QR Code 繼續挑戰吧！');
+        document.getElementById('btnGoRaffleFromStage').classList.toggle('hidden', !isAllClear);
+        document.getElementById('stageCompletedCard').classList.remove('hidden');
         return;
       }
 
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = '報到中...';
-
-      try {
-        const res = await apiPost({ action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID });
-        btn.disabled = false;
-        btn.textContent = '✅ 立即報到並解鎖題目';
-        if (!res || !res.success) {
-          errBox.textContent = (res && res.message) || '報到失敗。';
-          errBox.classList.remove('hidden');
-          return;
-        }
-        saveLocalUser({
-          empId: res.empId,
-          empName: res.empName,
-          totalCorrect: res.totalCorrect,
-          totalStages: res.totalStages
-        });
-        initStageView();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = '✅ 立即報到並解鎖題目';
-        errBox.textContent = '連線錯誤：' + err.message;
-        errBox.classList.remove('hidden');
-      }
-    }
-
-    async function handleQuickLogin() {
-      const empId = document.getElementById('quickEmpId').value.trim();
-      const errBox = document.getElementById('lockError');
-      const btn = document.getElementById('btnQuickLogin');
-
-      if (!empId) {
-        errBox.textContent = '請輸入您的員工編號！';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = '正在找回進度...';
-
-      try {
-        const res = await apiPost({ action: 'quickLogin', empId: empId, deviceId: DEVICE_ID });
-        btn.disabled = false;
-        btn.textContent = '⚡ 一秒找回進度並重新綁定此手機';
-        if (!res || !res.success) {
-          errBox.textContent = (res && res.message) || '找不到此工號。';
-          errBox.classList.remove('hidden');
-          return;
-        }
-        saveLocalUser({
-          empId: res.empId,
-          empName: res.empName,
-          totalCorrect: res.totalCorrect,
-          totalStages: res.totalStages
-        });
-        initStageView();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = '⚡ 一秒找回進度並重新綁定此手機';
-        errBox.textContent = '連線錯誤：' + err.message;
-        errBox.classList.remove('hidden');
-      }
-    }
-
-    function renderQuizCard(stage) {
-      document.getElementById('stageTitle').textContent = '📍 關卡：' + stage.name;
-      document.getElementById('stageQuestion').textContent = stage.question;
+      currentQuestionObj = nextQ;
+      document.getElementById('stageCompletedCard').classList.add('hidden');
+      document.getElementById('stageTitle').textContent = '📍 關卡：' + res.stageName;
+      document.getElementById('stageStepBadge').textContent = '本關進度：第 ' + (doneCount + 1) + ' / ' + questions.length + ' 題';
+      document.getElementById('stageQuestion').textContent = nextQ.question;
 
       const feedback = document.getElementById('stageFeedback');
       feedback.className = 'alert hidden';
@@ -890,9 +923,8 @@
 
       const optionsBox = document.getElementById('stageOptions');
       optionsBox.innerHTML = '';
-
       const labels = ['A', 'B', 'C', 'D'];
-      stage.options.forEach(function (optText, idx) {
+      nextQ.options.forEach(function (optText, idx) {
         const btn = document.createElement('button');
         btn.className = 'option-btn';
         btn.innerHTML = '<span class="option-tag">' + (labels[idx] || (idx + 1)) + '</span><span>' + escapeHtml(optText) + '</span>';
@@ -904,7 +936,7 @@
     }
 
     async function handleAnswerClick(selectedOption, clickedBtn) {
-      if (isSubmitting) return;
+      if (isSubmitting || !currentQuestionObj) return;
       const user = getLocalUser();
       const localEmpId = user ? user.empId : '';
 
@@ -922,6 +954,7 @@
           empId: localEmpId,
           deviceId: DEVICE_ID,
           stageCode: currentStageCode,
+          questionId: currentQuestionObj.questionId,
           selectedOption: selectedOption
         });
         isSubmitting = false;
@@ -944,32 +977,258 @@
         }
 
         clickedBtn.classList.add('correct');
-        saveLocalUser({
-          empId: res.empId,
-          empName: res.empName,
-          totalCorrect: res.totalCorrect,
-          totalStages: res.totalStages
-        });
-        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalStages);
+        feedback.className = 'alert alert-success';
+        feedback.textContent = '🎉 答對了！即將進入下一題...';
+
+        currentStageData.completedQuestionIds[currentQuestionObj.questionId] = true;
+        currentStageData.totalCorrect = res.totalCorrect;
+        currentStageData.totalQuestions = res.totalQuestions;
+
+        saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions);
 
         setTimeout(function () {
-          document.getElementById('stageQuizCard').classList.add('hidden');
-          document.getElementById('completedTitle').textContent = '🎉 恭喜過關！「' + res.stageName + '」答對了！';
-          document.getElementById('completedDetail').innerHTML =
-            '成績已自動寫入統計表！<br>您目前累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalStages + '</strong> 題。';
-          document.getElementById('stageCompletedCard').classList.remove('hidden');
-        }, 450);
+          renderNextQuestionInStage();
+        }, 650);
       } catch (err) {
         isSubmitting = false;
         allBtns.forEach(function (b) { b.disabled = false; });
         feedback.className = 'alert alert-danger';
-        feedback.textContent = '網路連線異常，請再點一次：' + err.message;
+        feedback.textContent = '網路異常，請再點一次：' + err.message;
       }
     }
 
-    /* ==================== 3. 即時排行榜頁 ==================== */
+    async function handleInlineRegister() {
+      const name = document.getElementById('lockName').value.trim();
+      const empId = document.getElementById('lockEmpId').value.trim();
+      const errBox = document.getElementById('lockError');
+      const btn = document.getElementById('btnLockRegister');
+      if (!name || !empId) {
+        errBox.textContent = '請輸入員工姓名與員工編號！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      try {
+        const res = await apiPost({ action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID });
+        btn.disabled = false;
+        if (!res || !res.success) {
+          errBox.textContent = (res && res.message) || '報到失敗。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+        initStageView();
+      } catch (err) {
+        btn.disabled = false;
+        errBox.textContent = '連線錯誤：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleQuickLogin() {
+      const empId = document.getElementById('quickEmpId').value.trim();
+      const errBox = document.getElementById('lockError');
+      const btn = document.getElementById('btnQuickLogin');
+      if (!empId) {
+        errBox.textContent = '請輸入您的員工編號！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      try {
+        const res = await apiPost({ action: 'quickLogin', empId: empId, deviceId: DEVICE_ID });
+        btn.disabled = false;
+        if (!res || !res.success) {
+          errBox.textContent = (res && res.message) || '找不到此工號。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+        initStageView();
+      } catch (err) {
+        btn.disabled = false;
+        errBox.textContent = '連線錯誤：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    /* ==================== 3. 幸運抽獎輪盤頁 ==================== */
+    async function initRaffleView() {
+      showLoading('正在確認通關資格與獎品庫存...');
+      const localUser = getLocalUser();
+      const localEmpId = localUser ? localUser.empId : '';
+
+      try {
+        const res = await apiGet({ action: 'raffleStatus', empId: localEmpId, deviceId: DEVICE_ID });
+        hideLoading();
+        document.getElementById('viewRaffle').classList.remove('hidden');
+        ['raffleLockedBox', 'raffleDoneBox', 'raffleWheelBox'].forEach(function (id) {
+          document.getElementById(id).classList.add('hidden');
+        });
+
+        if (!res || !res.isRegistered) {
+          updateUserBar('', '');
+          document.getElementById('raffleLockedMsg').textContent = '您尚未完成賽前報到，請先掃描報到 QR Code 加入比賽並完成 15 題闖關！';
+          document.getElementById('raffleLockedBox').classList.remove('hidden');
+          return;
+        }
+
+        updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions);
+
+        if (res.alreadyDrawn) {
+          document.getElementById('raffleWonPrize').textContent = '🎉 ' + res.wonPrizeName;
+          document.getElementById('raffleWonTime').textContent = '抽獎時間：' + (res.wonTime || '');
+          document.getElementById('raffleDoneBox').classList.remove('hidden');
+          return;
+        }
+
+        if (!res.eligible) {
+          document.getElementById('raffleLockedMsg').innerHTML =
+            '您目前累計答對 <strong>' + res.totalCorrect + ' / ' + res.totalQuestions + '</strong> 題。<br>需完成全部 ' + res.totalQuestions + ' 題才能解鎖幸運抽獎輪盤喔！';
+          document.getElementById('raffleLockedBox').classList.remove('hidden');
+          return;
+        }
+
+        wheelPrizes = res.prizes || [];
+        renderPrizeStock(wheelPrizes);
+        drawWheel(currentWheelRotation);
+        document.getElementById('raffleWheelBox').classList.remove('hidden');
+      } catch (err) {
+        hideLoading();
+        document.getElementById('viewRaffle').classList.remove('hidden');
+        document.getElementById('raffleLockedMsg').textContent = '讀取抽獎資訊失敗：' + err.message;
+        document.getElementById('raffleLockedBox').classList.remove('hidden');
+      }
+    }
+
+    function renderPrizeStock(prizes) {
+      const grid = document.getElementById('prizeStockGrid');
+      grid.innerHTML = prizes.map(function (p) {
+        const cls = p.remaining <= 0 ? 'prize-chip empty' : 'prize-chip';
+        return '<div class="' + cls + '"><strong>' + escapeHtml(p.name) + '</strong><span>剩餘 ' + p.remaining + ' 份</span></div>';
+      }).join('');
+    }
+
+    function drawWheel(rotationRad) {
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const count = wheelPrizes.length || 4;
+      const sliceAngle = (Math.PI * 2) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const start = rotationRad + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        const label = wheelPrizes[i] ? wheelPrizes[i].name : ('獎項 ' + (i + 1));
+        ctx.fillText(label.length > 10 ? label.slice(0, 10) : label, radius - 16, 5);
+        ctx.restore();
+      }
+    }
+
+    async function handleSpinWheel() {
+      if (isSpinning) return;
+      const user = getLocalUser();
+      const localEmpId = user ? user.empId : '';
+      const btn = document.getElementById('btnSpin');
+      const errBox = document.getElementById('raffleError');
+
+      errBox.classList.add('hidden');
+      isSpinning = true;
+      btn.disabled = true;
+      btn.textContent = '🎲 幸運輪盤高速旋轉中...';
+
+      try {
+        const res = await apiPost({ action: 'spinRaffle', empId: localEmpId, deviceId: DEVICE_ID });
+        if (!res || !res.success) {
+          isSpinning = false;
+          btn.disabled = false;
+          btn.textContent = '🎯 開始轉動幸運輪盤！';
+          errBox.textContent = (res && res.message) || '抽獎失敗，請再試一次。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        // 找出中獎項目在輪盤的索引並計算精準停止角度（指針位於正上方 -PI/2）
+        let targetIndex = 0;
+        for (let i = 0; i < wheelPrizes.length; i++) {
+          if (wheelPrizes[i].code === res.prizeCode) {
+            targetIndex = i;
+            break;
+          }
+        }
+
+        const count = wheelPrizes.length || 4;
+        const sliceAngle = (Math.PI * 2) / count;
+        const targetCenter = targetIndex * sliceAngle + sliceAngle / 2;
+        const pointerAngle = -Math.PI / 2;
+        const extraSpins = 6 * Math.PI * 2;
+        const desiredMod = ((pointerAngle - targetCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const startRot = currentWheelRotation;
+        const currentMod = ((startRot % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let delta = desiredMod - currentMod;
+        if (delta < 0) delta += Math.PI * 2;
+        const finalRot = startRot + extraSpins + delta;
+
+        const duration = 4200;
+        const startTime = performance.now();
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          // Ease-out cubic
+          const ease = 1 - Math.pow(1 - t, 3);
+          currentWheelRotation = startRot + (finalRot - startRot) * ease;
+          drawWheel(currentWheelRotation);
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            isSpinning = false;
+            setTimeout(function () {
+              document.getElementById('raffleWheelBox').classList.add('hidden');
+              document.getElementById('raffleWonPrize').textContent = '🎉 ' + res.prizeName;
+              document.getElementById('raffleWonTime').textContent = '抽獎時間：' + (res.wonTime || '');
+              document.getElementById('raffleDoneBox').classList.remove('hidden');
+            }, 600);
+          }
+        }
+        requestAnimationFrame(animate);
+      } catch (err) {
+        isSpinning = false;
+        btn.disabled = false;
+        btn.textContent = '🎯 開始轉動幸運輪盤！';
+        errBox.textContent = '連線錯誤：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    /* ==================== 4. 即時排行榜頁 ==================== */
     function initLeaderboardView() {
-      ['viewRegister', 'viewStage', 'viewAdmin'].forEach(function (id) {
+      ['viewRegister', 'viewStage', 'viewRaffle', 'viewAdmin'].forEach(function (id) {
         document.getElementById(id).classList.add('hidden');
       });
       loadLeaderboard(true);
@@ -978,7 +1237,6 @@
 
     async function loadLeaderboard(showLoader) {
       if (showLoader) showLoading('正在更新即時戰況...');
-
       try {
         const res = await apiGet({ action: 'leaderboard' });
         hideLoading();
@@ -994,7 +1252,7 @@
           }).join('<br>');
           document.getElementById('leaderNames').innerHTML = leaderHtml;
           document.getElementById('leaderScore').textContent =
-            '目前最高：答對 ' + res.maxScore + ' / ' + res.totalStages + ' 題' + (res.leaders.length > 1 ? '（並列第一）' : '');
+            '目前最高：答對 ' + res.maxScore + ' / ' + res.totalQuestions + ' 題' + (res.leaders.length > 1 ? '（並列第一）' : '');
         } else {
           document.getElementById('leaderNames').textContent = '尚無人答對題目';
           document.getElementById('leaderScore').textContent = '快掃碼搶下第一分！';
@@ -1007,17 +1265,20 @@
         }
 
         tbody.innerHTML = res.rankings.map(function (row) {
-          const pct = row.totalStages > 0 ? Math.min(100, Math.round((row.correctCount / row.totalStages) * 100)) : 0;
+          const pct = row.totalQuestions > 0 ? Math.min(100, Math.round((row.correctCount / row.totalQuestions) * 100)) : 0;
           const medal = row.rank === 1 ? '🥇' : (row.rank === 2 ? '🥈' : (row.rank === 3 ? '🥉' : row.rank));
-          const statusHtml = row.isAllClear
-            ? '<span class="status-tag status-clear">全部通關</span>'
-            : '<span class="status-tag status-play">進行中</span>';
+          let statusHtml = '<span class="status-tag status-play">進行中</span>';
+          if (row.prizeName) {
+            statusHtml = '<span class="status-tag status-prize">🎁 ' + escapeHtml(row.prizeName) + '</span>';
+          } else if (row.isAllClear) {
+            statusHtml = '<span class="status-tag status-clear">全通關可抽獎</span>';
+          }
 
           return '<tr>' +
             '<td class="rank-num">' + medal + '</td>' +
             '<td><strong>' + escapeHtml(row.empName) + '</strong><div class="muted">' + escapeHtml(row.empId) + '</div></td>' +
-            '<td style="min-width:130px;">' +
-              '<div><strong>' + row.correctCount + ' / ' + row.totalStages + ' 題</strong> <span class="muted">(' + escapeHtml(row.lastCorrectTimeText) + ')</span></div>' +
+            '<td style="min-width:120px;">' +
+              '<div><strong>' + row.correctCount + ' / ' + row.totalQuestions + ' 題</strong></div>' +
               '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
             '</td>' +
             '<td style="text-align:center;">' + statusHtml + '</td>' +
@@ -1032,8 +1293,7 @@
 
     function toggleAutoRefresh() {
       stopAutoRefresh();
-      const checked = document.getElementById('autoRefreshToggle').checked;
-      if (checked && currentView === 'leaderboard') {
+      if (document.getElementById('autoRefreshToggle').checked && currentView === 'leaderboard') {
         autoRefreshTimer = setInterval(function () {
           if (currentView === 'leaderboard') loadLeaderboard(false);
         }, 15000);
@@ -1041,17 +1301,13 @@
     }
 
     function stopAutoRefresh() {
-      if (autoRefreshTimer) {
-        clearInterval(autoRefreshTimer);
-        autoRefreshTimer = null;
-      }
+      if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
     }
 
-    /* ==================== 4. 工作人員 QR Code 後台 ==================== */
+    /* ==================== 5. 工作人員 QR Code 後台 ==================== */
     async function initAdminView() {
-      showLoading('正在讀取題庫並準備 QR Code...');
+      showLoading('正在讀取三大關卡並準備 QR Code...');
       updateUserBar('', '');
-
       try {
         const res = await apiGet({ action: 'admin' });
         hideLoading();
@@ -1059,14 +1315,12 @@
         if (!res || !res.success) return;
 
         adminStagesCache = res.stages || [];
-        // 自動帶入目前的靜態網頁網址（不含 ?admin=1）
-        const currentStaticUrl = window.location.origin + window.location.pathname;
-        document.getElementById('adminBaseUrl').value = currentStaticUrl;
+        document.getElementById('adminBaseUrl').value = window.location.origin + window.location.pathname;
         renderAdminQRCodes();
       } catch (err) {
         hideLoading();
         document.getElementById('viewAdmin').classList.remove('hidden');
-        alert('讀取後台資料失敗：' + err.message);
+        alert('讀取後台失敗：' + err.message);
       }
     }
 
@@ -1076,31 +1330,20 @@
       grid.innerHTML = '';
 
       if (!baseUrl || baseUrl.startsWith('file://')) {
-        grid.innerHTML = '<div class="alert alert-warning">請先將 index.html 上傳至 GitHub Pages 或 Netlify 後，再用公開 https:// 網址開啟 ?admin=1 產生 QR Code。</div>';
+        grid.innerHTML = '<div class="alert alert-warning">請先上傳至 GitHub Pages 後，用公開 https:// 網址開啟 ?admin=1 產生 QR Code。</div>';
         return;
       }
 
       const items = [
-        {
-          id: 'qr-register',
-          title: '【必掃】賽前報到入口',
-          subtitle: '請用手機原生相機掃此碼報到',
-          url: baseUrl + '?mode=register',
-          filename: '00_賽前報到入口_QRCode.png'
-        },
-        {
-          id: 'qr-leaderboard',
-          title: '【戰況】即時排行榜',
-          subtitle: '隨時查看目前答對最多題的領先王',
-          url: baseUrl + '?mode=leaderboard',
-          filename: '99_即時排行榜_QRCode.png'
-        }
+        { id: 'qr-register', title: '【必掃】賽前報到入口', subtitle: '請用手機原生相機掃此碼報到', url: baseUrl + '?mode=register', filename: '00_賽前報到入口_QRCode.png' },
+        { id: 'qr-raffle', title: '【通關】幸運輪盤抽獎', subtitle: '15 題全部答對者掃碼抽獎', url: baseUrl + '?mode=raffle', filename: '88_幸運輪盤抽獎_QRCode.png' },
+        { id: 'qr-leaderboard', title: '【戰況】即時排行榜', subtitle: '隨時查看目前領先王與抽獎結果', url: baseUrl + '?mode=leaderboard', filename: '99_即時排行榜_QRCode.png' }
       ];
 
       adminStagesCache.forEach(function (st) {
         items.push({
           id: 'qr-stage-' + st.code,
-          title: '第 ' + st.index + ' 關：' + st.name,
+          title: '第 ' + st.index + ' 關：' + st.name + '（共 ' + st.questionCount + ' 題）',
           subtitle: '關卡代碼：' + st.code,
           url: baseUrl + '?stage=' + encodeURIComponent(st.code),
           filename: '關卡_' + st.index + '_' + st.name + '_QRCode.png'
@@ -1118,12 +1361,7 @@
         grid.appendChild(card);
 
         new QRCode(document.getElementById(item.id), {
-          text: item.url,
-          width: 240,
-          height: 240,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
+          text: item.url, width: 240, height: 240, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H
         });
       });
     }
@@ -1132,17 +1370,14 @@
       const box = document.getElementById(boxId);
       const sourceCanvas = box.querySelector('canvas');
       const sourceImg = box.querySelector('img');
-
       const outCanvas = document.createElement('canvas');
       outCanvas.width = 420;
       outCanvas.height = 500;
       const ctx = outCanvas.getContext('2d');
-
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-
       ctx.fillStyle = '#0f766e';
-      ctx.font = 'bold 26px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.font = 'bold 23px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(titleText, outCanvas.width / 2, 52);
 
@@ -1151,23 +1386,17 @@
         ctx.fillStyle = '#475569';
         ctx.font = 'bold 18px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
         ctx.fillText('請使用手機原生相機掃描參加闖關', outCanvas.width / 2, 445);
-
         const link = document.createElement('a');
         link.download = filename;
         link.href = outCanvas.toDataURL('image/png');
         link.click();
       };
-
       if (sourceCanvas) drawAndSave(sourceCanvas);
       else if (sourceImg) drawAndSave(sourceImg);
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
