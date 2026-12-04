@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>活動報名與 QR Code 點名簽到系統</title>
+  <title>活動報名與多點 QR Code 點名系統</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -119,10 +119,7 @@
       font-size: 0.88rem;
       white-space: nowrap;
     }
-    .score-pill.checked-pill {
-      background: var(--success-bg);
-      color: #166534;
-    }
+    .score-pill.checked-pill { background: var(--success-bg); color: #166534; }
 
     .card {
       background: var(--card);
@@ -181,7 +178,7 @@
     .btn-ghost { background: #f1f5f9; color: var(--text); min-height: 44px; font-size: 0.94rem; }
     .btn-sm { width: auto; min-height: 40px; padding: 8px 14px; font-size: 0.9rem; border-radius: 10px; }
 
-    /* 員工專屬乘車＆活動通行證 QR 卡片 */
+    /* 員工專屬通行證 QR 卡片 */
     .pass-card {
       background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
       border: 3px dashed #0f766e;
@@ -221,6 +218,16 @@
       color: #0f172a;
       margin: 10px 0 4px;
     }
+    .pass-dep-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 12px;
+      border-radius: 10px;
+      margin: 4px 0 6px;
+    }
     .pass-bus-status {
       font-size: 0.94rem;
       font-weight: 800;
@@ -228,7 +235,36 @@
       margin-bottom: 10px;
     }
 
-    /* 遊覽車／現場點名儀表板 */
+    /* 多出發地跨點總覽卡片 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ov-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ov-card.active {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.12);
+    }
+    .ov-card.all-card {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .ov-card .ov-name { font-size: 0.84rem; font-weight: 800; color: #334155; margin-bottom: 3px; }
+    .ov-card .ov-stat { font-size: 1.15rem; font-weight: 900; color: #0f766e; }
+    .ov-card .ov-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* 點名儀表板 */
     .rollcall-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -295,9 +331,10 @@
       padding: 14px;
       border-radius: 12px;
       font-weight: 900;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       text-align: center;
       margin-top: 10px;
+      line-height: 1.45;
     }
     .scan-flash-ok { background: #16a34a; color: #fff; }
     .scan-flash-dup { background: #0284c7; color: #fff; }
@@ -319,13 +356,18 @@
       border: 1px solid var(--border);
       background: #fff;
     }
-    .passenger-item.missing {
-      background: #fff1f2;
-      border-color: #fecdd3;
-    }
-    .passenger-item.boarded {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
+    .passenger-item.missing { background: #fff1f2; border-color: #fecdd3; }
+    .passenger-item.boarded { background: #f0fdf4; border-color: #bbf7d0; }
+
+    .dep-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
     }
 
     .stop-manage-panel {
@@ -337,13 +379,34 @@
     }
     .stop-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 8px 0;
+      padding: 9px 0;
       border-bottom: 1px dashed #cbd5e1;
     }
     .stop-row:last-child { border-bottom: none; }
+    .type-badge-dep {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+    .type-badge-way {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
 
     /* 其他共用樣式 */
     .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
@@ -422,6 +485,7 @@
       margin: 12px 0;
       line-height: 1.5;
       font-size: 0.94rem;
+      word-break: break-word;
     }
     .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
     .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -540,7 +604,7 @@
       <div id="registerFormCard" class="card">
         <h2 class="card-title" id="regFormTitle">📝 線上報名＆領取報到 QR Code</h2>
         <div class="alert alert-info" style="margin-top:0;" id="regFormHint">
-          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式）。報名後將立即產生您的<strong>專屬個人 QR Code</strong>，抵達現場或上車時請出示給主辦單位掃描確認！
+          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式）。報名後將立即產生您的<strong>專屬個人 QR Code</strong>，抵達集合地點或上車時請出示給主辦單位掃描確認！
         </div>
 
         <div class="form-group">
@@ -550,6 +614,12 @@
         <div class="form-group">
           <label for="regEmpId">員工編號</label>
           <input id="regEmpId" class="form-control" type="text" placeholder="例如：E001" autocomplete="off">
+        </div>
+
+        <!-- 多出發地點時自動顯示此選單 -->
+        <div id="regDepartureGroup" class="form-group hidden">
+          <label for="regDepartureSelect">📍 請選擇您的出發集合地點</label>
+          <select id="regDepartureSelect" class="form-control"></select>
         </div>
 
         <div id="regError" class="alert alert-danger hidden"></div>
@@ -562,7 +632,7 @@
       <div id="registerDoneCard" class="card hidden">
         <div class="celebrate-box">
           <h2 style="margin:0 0 4px; color:var(--primary-dark);" id="passCardHeading">🎫 我的專屬活動報到通行證</h2>
-          <p class="muted" style="margin:0 0 8px;" id="passCardSub">抵達活動現場或上車時，請出示此 QR Code 給主辦單位掃描點名</p>
+          <p class="muted" style="margin:0 0 8px;" id="passCardSub">抵達集合地點或上遊覽車時，請出示此 QR Code 給主辦單位掃描點名</p>
 
           <!-- 個人專屬 QR Code 通行證區塊 -->
           <div class="pass-card">
@@ -570,6 +640,7 @@
             <div id="passLiveClock" class="pass-clock">現在時間：--:--:--</div>
             <div id="personalQrBox" class="pass-qr-wrap"></div>
             <div id="passHolderText" class="pass-holder">E001 王小明</div>
+            <div id="passDepBadge" class="pass-dep-badge hidden">出發集合地：A地點</div>
             <div id="passBusStatus" class="pass-bus-status">報到狀態：尚未掃碼報到</div>
             <button class="btn btn-outline btn-sm" style="width:100%; margin-top:6px;" onclick="downloadPersonalPass()">
               ⬇️ 儲存專屬 QR Code 圖片到手機（離線可用）
@@ -583,6 +654,9 @@
           </button>
           <button id="btnGoLeaderboardFromReg" class="btn btn-primary" onclick="switchView('leaderboard')">
             🏆 查看目前闖關排行榜
+          </button>
+          <button id="btnChangeDeparture" class="btn btn-ghost mt-10 hidden" onclick="handleChangeMyDeparture()">
+            📍 更改我的出發集合地點
           </button>
           <button class="btn btn-ghost mt-10" onclick="logoutUser()">
             🔄 切換其他員工帳號
@@ -612,6 +686,10 @@
           <div class="form-group">
             <label for="lockEmpId">員工編號</label>
             <input id="lockEmpId" class="form-control" type="text" placeholder="例如：E001">
+          </div>
+          <div id="lockDepartureGroup" class="form-group hidden">
+            <label for="lockDepartureSelect">📍 請選擇您的出發集合地點</label>
+            <select id="lockDepartureSelect" class="form-control"></select>
           </div>
           <button id="btnLockRegister" class="btn btn-primary" onclick="handleInlineRegister()">
             ✅ 立即報到並解鎖題目
@@ -746,60 +824,72 @@
       </div>
     </div>
 
-    <!-- 頁面 5：主辦單位 QR Code 點名／現場報到儀表板 (?mode=rollcall) -->
+    <!-- 頁面 5：主辦單位多出發地點分流點名儀表板 (?mode=rollcall) -->
     <div id="viewRollcall" class="hidden">
       <div class="card">
         <div class="toolbar" style="margin-bottom:8px;">
-          <h2 class="card-title" style="margin:0;" id="rcDashboardTitle">📋 現場報到＆乘車點名儀表板</h2>
+          <h2 class="card-title" style="margin:0;" id="rcDashboardTitle">🚌 多地點分流報到＆乘車點名儀表板</h2>
           <button class="btn btn-ghost btn-sm" onclick="switchView('admin')">⚙️ 主控台</button>
         </div>
+
+        <!-- 跨出發地即時總覽看板（一眼看清 A點、B點、全體總進度） -->
+        <div id="departureOverviewGrid" class="overview-grid"></div>
 
         <!-- 多支手機協同識別標籤 -->
         <div class="device-tag-bar">
           <strong style="white-space:nowrap;">📱 本機名稱：</strong>
-          <input id="scannerDeviceLabel" type="text" placeholder="例如：1號報到台 / A車領隊" onchange="saveScannerDeviceLabel()">
-          <span class="muted" style="white-space:nowrap;">多機同步中</span>
+          <input id="scannerDeviceLabel" type="text" placeholder="例如：A地點-點名員1" onchange="saveScannerDeviceLabel()">
+          <span class="muted" style="white-space:nowrap;">多機即時同步</span>
         </div>
 
-        <!-- 地點／站點選擇與動態新增／修改／刪除 -->
+        <!-- 選擇本機負責的地點／行程站點 -->
         <div class="form-group" style="margin-bottom:8px;">
-          <label for="rcStopSelect">目前簽到地點／行程站點（可動態新增或刪除，僅設 1 個地點亦可）</label>
+          <label for="rcStopSelect">📍 本機目前負責的點名地點／站點</label>
           <div style="display:flex; gap:8px;">
             <select id="rcStopSelect" class="form-control" style="flex:1;" onchange="onSelectStopChange()"></select>
             <button class="btn btn-outline btn-sm" onclick="toggleStopManager()">✏️ 管理地點</button>
           </div>
         </div>
 
+        <!-- 沿途行程站點時，可選擇要點名「特定出發車隊」或「全體人員」 -->
+        <div id="rcCohortFilterGroup" class="form-group hidden" style="margin-bottom:8px;">
+          <label for="rcCohortFilterSelect">🚌 名單篩選範圍（沿途景點可選分車隊或全體點名）</label>
+          <select id="rcCohortFilterSelect" class="form-control" onchange="renderRollcallBoard()"></select>
+        </div>
+
         <!-- 動態新增／改名／刪除地點管理面板 -->
         <div id="stopManagePanel" class="stop-manage-panel hidden">
           <div style="font-weight:800; margin-bottom:8px; color:var(--primary-dark);">📍 動態新增／修改／刪除地點</div>
-          <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <input id="newStopNameInput" class="form-control" style="padding:10px 12px; font-size:0.96rem;" type="text" placeholder="輸入新地點名稱（例如：活動會場報到處）">
-            <button id="btnAddStop" class="btn btn-primary btn-sm" onclick="handleAddStop('newStopNameInput', 'btnAddStop')">➕ 新增</button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <input id="newStopNameInput" class="form-control" style="flex:2; min-width:160px; padding:10px 12px; font-size:0.96rem;" type="text" placeholder="輸入新地點名稱（如：C地點）">
+            <select id="newStopTypeSelect" class="form-control" style="flex:1; min-width:130px; padding:10px 10px; font-size:0.92rem;">
+              <option value="出發集合點">出發集合點</option>
+              <option value="沿途行程站">沿途行程站</option>
+            </select>
+            <button id="btnAddStop" class="btn btn-primary btn-sm" onclick="handleAddStop('newStopNameInput', 'newStopTypeSelect', 'btnAddStop')">➕ 新增</button>
           </div>
           <div id="stopManageList"></div>
         </div>
 
-        <!-- 兩大核心按鈕：【重置未報到/全員下車】與【掃碼報到/上車點名】 -->
+        <!-- 兩大核心按鈕：【本組全員下車/重置】與【掃碼報到/上車點名】 -->
         <div class="rollcall-actions">
           <button id="btnAllDropOff" class="btn btn-danger" onclick="handleAllDropOff()">
-            🚪 開始新一輪點名（全員下車/重置）
+            🚪 本組全員下車（重置未上車）
           </button>
           <button id="btnToggleScanner" class="btn btn-success" onclick="toggleRollcallScanner()">
-            📷 掃描員工 QR Code 確認報到
+            📷 掃描員工 QR Code 點名
           </button>
         </div>
 
         <!-- 連續掃碼相機區 -->
         <div id="scannerContainer" class="scanner-box hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:0.95rem;">📷 請將員工專屬 QR Code 對準鏡頭（支援多機同時掃描）</strong>
+            <strong style="font-size:0.95rem;">📷 請將員工專屬 QR Code 對準鏡頭（多機可同時掃描）</strong>
             <button class="btn btn-danger btn-sm" onclick="stopRollcallScanner()">⏹️ 結束掃描</button>
           </div>
           <div id="qrReader"></div>
           <div id="scanFlashBox" class="scan-flash scan-flash-dup">等待掃描員工通行證中...</div>
 
-          <!-- 手動輸入工號快速補掃 -->
           <div style="display:flex; gap:8px; margin-top:10px;">
             <input id="manualEmpInput" class="form-control" style="padding:10px; font-size:0.95rem;" type="text" placeholder="或直接輸入工號補登（如 E001）">
             <button class="btn btn-accent btn-sm" onclick="handleManualBoardByInput()">確認報到</button>
@@ -821,15 +911,15 @@
         <div class="kpi-grid">
           <div class="kpi-box kpi-total">
             <div class="num" id="kpiTotal">0</div>
-            <div class="lbl">已報名總人數</div>
+            <div class="lbl" id="kpiTotalLbl">本點應到人數</div>
           </div>
           <div class="kpi-box kpi-boarded">
             <div class="num" id="kpiBoarded">0</div>
-            <div class="lbl" id="kpiBoardedLbl">✅ 已確認報到</div>
+            <div class="lbl" id="kpiBoardedLbl">✅ 已確認上車</div>
           </div>
           <div class="kpi-box kpi-missing">
             <div class="num" id="kpiMissing">0</div>
-            <div class="lbl" id="kpiMissingLbl">⚠️ 尚未報到</div>
+            <div class="lbl" id="kpiMissingLbl">⚠️ 尚未上車</div>
           </div>
         </div>
 
@@ -853,18 +943,18 @@
 
     <!-- 頁面 6：工作人員主控台 (?admin=1) -->
     <div id="viewAdmin" class="hidden">
-      <!-- 主控台快捷入口：前往現場掃碼報到／點名儀表板 -->
+      <!-- 主控台快捷入口 -->
       <div class="card" style="background:linear-gradient(135deg,#f0fdfa,#e0f2fe); border:2px solid #0f766e;">
-        <h2 class="card-title">📋 主辦單位現場 QR Code 掃碼報到＆點名</h2>
+        <h2 class="card-title">🚌 多出發地點分流報到＆乘車點名儀表板</h2>
         <p class="muted" style="margin-top:0;">
-          支援<strong>多支手機同時開啟掃描</strong>並即時寫入 Google 試算表（Excel），可隨時查看已報到／未報到人數與人員名單。
+          支援<strong>多個出發地點（如 A地點、B地點）各自派多位工作人員同時掃描</strong>，自動分流顯示各點應到／未到名單，並即時寫入 Google 試算表。
         </p>
         <button class="btn btn-primary" onclick="switchView('rollcall')">
-          🚀 開啟現場掃碼報到＆點名儀表板
+          🚀 開啟多地點分流點名儀表板
         </button>
       </div>
 
-      <!-- 主控台第一區塊：活動主題、主辦單位與系統模式設定 -->
+      <!-- 主控台第一區塊：活動主題、主辦單位與使用模式設定 -->
       <div class="card">
         <h2 class="card-title">⚙️ 活動主題、主辦單位與使用模式設定</h2>
         <p class="muted" style="margin-top:0;">
@@ -874,14 +964,14 @@
         <div class="form-group">
           <label for="cfgSystemMode">系統使用模式</label>
           <select id="cfgSystemMode" class="form-control">
-            <option value="checkin">📋 純報名與現場 QR Code 簽到模式（單一地點／活動報到專用）</option>
-            <option value="full">🚩 完整活動模式（報名＋多站點名＋闖關答題＋幸運抽獎）</option>
+            <option value="checkin">📋 純報名與多地點 QR Code 簽到模式（無答題闖關）</option>
+            <option value="full">🚩 完整活動模式（多點報名點名＋闖關答題＋幸運抽獎）</option>
           </select>
         </div>
 
         <div class="form-group">
           <label for="cfgEventTitle">活動主題（顯示於左上角大字）</label>
-          <input id="cfgEventTitle" class="form-control" type="text" placeholder="例如：2026 企業客戶說明會報到">
+          <input id="cfgEventTitle" class="form-control" type="text" placeholder="例如：2026 高雄營運處員工旅遊">
         </div>
         <div class="form-group">
           <label for="cfgOrganizer">主辦單位（顯示於主題下方）</label>
@@ -895,16 +985,21 @@
         </button>
       </div>
 
-      <!-- 主控台第二區塊：地點管理（動態新增／修改／刪除地點） -->
+      <!-- 主控台第二區塊：多出發地點／行程站點管理 -->
       <div class="card">
-        <h2 class="card-title">📍 簽到地點／行程站點管理（可動態新增或刪除）</h2>
+        <h2 class="card-title">📍 出發集合點與行程站點管理（可動態新增或刪除）</h2>
         <p class="muted" style="margin-top:0;">
-          若作為單純報名與現場 QR Code 點名工具，只要<strong>刪除多餘站點、保留 1 個地點</strong>即可；多地點旅遊亦可隨時增減。
+          • 設定 <strong>2 個以上「出發集合點」</strong>時，員工線上報名會自動出現出發地點選單，點名儀表板也會自動分流統計。<br>
+          • 若只需單一地點簽到，刪除多餘地點、只保留 1 個即可。
         </p>
 
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <input id="adminNewStopInput" class="form-control" type="text" placeholder="輸入新地點名稱（例如：國際會議廳報到處）">
-          <button id="btnAdminAddStop" class="btn btn-primary btn-sm" onclick="handleAddStop('adminNewStopInput', 'btnAdminAddStop')">➕ 新增地點</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <input id="adminNewStopInput" class="form-control" style="flex:2; min-width:170px;" type="text" placeholder="輸入地點名稱（如：A地點-至聖路200號）">
+          <select id="adminNewStopType" class="form-control" style="flex:1; min-width:135px;">
+            <option value="出發集合點">出發集合點</option>
+            <option value="沿途行程站">沿途行程站</option>
+          </select>
+          <button id="btnAdminAddStop" class="btn btn-primary btn-sm" onclick="handleAddStop('adminNewStopInput', 'adminNewStopType', 'btnAdminAddStop')">➕ 新增地點</button>
         </div>
 
         <div id="adminStopManageList" class="stop-manage-panel">
@@ -914,13 +1009,20 @@
 
       <!-- 主控台第三區塊：匯出全體報名者 QR Code Word 檔並寄送 Email -->
       <div class="card">
-        <h2 class="card-title">📄 匯出全體報名者 QR Code（Word 檔）＆ 寄送 Email</h2>
+        <h2 class="card-title">📄 匯出報名者 QR Code（Word 檔）＆ 寄送 Email</h2>
         <p class="muted" style="margin-top:0;">
-          自動將所有已報名同仁的專屬通行證 QR Code 排版成 <strong>長 14 公分 × 底（寬）10 公分</strong> 的標準裁剪卡片（A4 每頁 4 張、附虛線裁切框），生成 Word（<code>.docx</code>）檔並寄送至指定信箱。
+          自動將報名同仁的專屬通行證 QR Code 排版成 <strong>長 14 公分 × 底（寬）10 公分</strong> 的標準裁剪卡片（A4 每頁 4 張、附虛線裁切框），生成 Word（<code>.docx</code>）檔並寄送至指定信箱。
         </p>
 
         <div class="alert alert-info" style="margin-top:0;" id="exportRegSummary">
           👥 目前已報名人數：讀取中...
+        </div>
+
+        <div class="form-group">
+          <label for="exportFilterDeparture">篩選要匯出的出發地點</label>
+          <select id="exportFilterDeparture" class="form-control" onchange="updateExportFilterPreview()">
+            <option value="ALL">全部出發地點（全體報名者）</option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -944,7 +1046,7 @@
       <div class="card">
         <h2 class="card-title">🛠️ 工作人員 QR Code 產生後台</h2>
         <p class="muted" style="margin-top:0;">
-          以下自動對應靜態網址與報名入口、現場掃碼點名儀表板等 QR Code。
+          以下自動對應靜態網址與報名入口、多點掃碼點名儀表板等 QR Code。
         </p>
 
         <div class="form-group" style="margin-bottom:10px;">
@@ -966,10 +1068,10 @@
      * ========================================================================= */
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxGD4P7NbEDURplQVsxDXp7okGmNiPh19tyb6jkCrtXigf8vh3z2PSG0W_XhKUNtHFF5Q/exec';
 
-    const USER_STORAGE_KEY = 'emp_trip_v3_user';
-    const DEVICE_STORAGE_KEY = 'emp_trip_v3_device';
-    const CONFIG_STORAGE_KEY = 'emp_trip_v3_config';
-    const SCANNER_LABEL_KEY = 'emp_trip_v3_scanner_label';
+    const USER_STORAGE_KEY = 'emp_trip_v4_user';
+    const DEVICE_STORAGE_KEY = 'emp_trip_v4_device';
+    const CONFIG_STORAGE_KEY = 'emp_trip_v4_config';
+    const SCANNER_LABEL_KEY = 'emp_trip_v4_scanner_label';
 
     const DEFAULT_CONFIG = {
       eventTitle: '員工旅遊手機闖關競賽',
@@ -978,6 +1080,7 @@
     };
 
     let activeSystemMode = DEFAULT_CONFIG.systemMode;
+    let cachedDepartureStops = [];
 
     const urlParams = new URLSearchParams(window.location.search);
     let currentStageCode = (urlParams.get('stage') || '').trim();
@@ -1004,7 +1107,7 @@
     let isSpinning = false;
     const WHEEL_COLORS = ['#0f766e', '#f59e0b', '#0284c7', '#64748b', '#10b981', '#ec4899'];
 
-    // 現場點名儀表板狀態
+    // 多出發地點名儀表板狀態
     let rcStops = [];
     let rcPassengers = [];
     let html5QrScanner = null;
@@ -1043,24 +1146,21 @@
 
     function applyModeVisibility() {
       const isCheckinOnly = (activeSystemMode === 'checkin');
-
-      // 員工報名／通行證頁面調整
       const btnLb = document.getElementById('btnGoLeaderboardFromReg');
       if (btnLb) btnLb.classList.toggle('hidden', isCheckinOnly);
 
       const passSub = document.getElementById('passCardSub');
       if (passSub) {
         passSub.textContent = isCheckinOnly
-          ? '抵達活動現場時，請出示此 QR Code 給主辦單位掃描報到'
-          : '抵達現場或上遊覽車時，請出示此 QR Code 給主辦單位掃描點名';
+          ? '抵達集合地點時，請出示此 QR Code 給主辦單位掃描報到'
+          : '抵達集合地點或上遊覽車時，請出示此 QR Code 給主辦單位掃描點名';
       }
 
-      // 點名儀表板標籤調整
       const rcTitle = document.getElementById('rcDashboardTitle');
       const btnDrop = document.getElementById('btnAllDropOff');
       const btnScan = document.getElementById('btnToggleScanner');
-      if (rcTitle) rcTitle.textContent = isCheckinOnly ? '📋 現場 QR Code 掃碼報到儀表板' : '🚌 現場報到＆乘車點名儀表板';
-      if (btnDrop) btnDrop.textContent = isCheckinOnly ? '🔄 重置全員為「未報到」' : '🚪 本站全員下車（重置未上車）';
+      if (rcTitle) rcTitle.textContent = isCheckinOnly ? '📋 多地點 QR Code 掃碼報到儀表板' : '🚌 多地點分流報到＆乘車點名儀表板';
+      if (btnDrop) btnDrop.textContent = isCheckinOnly ? '🔄 重置本組為「未報到」' : '🚪 本組全員下車（重置未上車）';
       if (btnScan && !isScannerRunning) {
         btnScan.textContent = isCheckinOnly ? '📷 開始掃碼確認報到' : '📷 上車／現場點名（開始掃描）';
       }
@@ -1074,13 +1174,50 @@
       applyEventConfig(DEFAULT_CONFIG);
     }
 
-    /* ==================== API 封裝（含隨機錯峰與自動重試） ==================== */
+    function populateDepartureDropdowns(depStops) {
+      cachedDepartureStops = depStops || [];
+      const showSelect = cachedDepartureStops.length >= 2;
+
+      ['regDepartureGroup', 'lockDepartureGroup'].forEach(function (grpId) {
+        const grp = document.getElementById(grpId);
+        if (grp) grp.classList.toggle('hidden', !showSelect);
+      });
+
+      ['regDepartureSelect', 'lockDepartureSelect'].forEach(function (selId) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        if (cachedDepartureStops.length === 0) {
+          sel.innerHTML = '<option value="">預設集合地點</option>';
+        } else if (cachedDepartureStops.length === 1) {
+          sel.innerHTML = '<option value="' + escapeHtml(cachedDepartureStops[0].code) + '">' + escapeHtml(cachedDepartureStops[0].name) + '</option>';
+        } else {
+          sel.innerHTML = '<option value="">-- 請選擇出發集合地點 --</option>' +
+            cachedDepartureStops.map(function (s) {
+              return '<option value="' + escapeHtml(s.code) + '">' + escapeHtml(s.name) + '</option>';
+            }).join('');
+        }
+      });
+    }
+
+    /* ==================== API 封裝（含安全 JSON 解析、隨機錯峰與重試） ==================== */
+    async function parseJsonSafely(resp) {
+      const text = await resp.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        if (text.indexOf('accounts.google.com') !== -1 || text.indexOf('ServiceLogin') !== -1) {
+          throw new Error('GAS 部署權限尚未設為「所有人」，請至 Apps Script 管理部署作業確認權限。');
+        }
+        throw new Error('後端回傳格式異常（HTTP ' + resp.status + '），請確認 GAS_API_URL 網址正確且已更新部署。');
+      }
+    }
+
     async function apiGet(params) {
       const qs = new URLSearchParams(Object.assign({}, params, { _t: Date.now() })).toString();
       const resp = await fetch(GAS_API_URL + '?' + qs, { method: 'GET', credentials: 'omit', redirect: 'follow' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
+      const data = await parseJsonSafely(resp);
       if (data && data.config) applyEventConfig(data.config);
+      if (data && data.departureStops) populateDepartureDropdowns(data.departureStops);
       return data;
     }
 
@@ -1095,9 +1232,9 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
+      const data = await parseJsonSafely(resp);
       if (data && data.config) applyEventConfig(data.config);
+      if (data && data.departureStops) populateDepartureDropdowns(data.departureStops);
       return data;
     }
 
@@ -1259,10 +1396,10 @@
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     }
 
-    function renderPersonalPassQR(empId, empName, busStatusText) {
+    function renderPersonalPassQR(empId, empName, depCode, depName, busStatusText) {
       const box = document.getElementById('personalQrBox');
       box.innerHTML = '';
-      const qrPayload = 'PASS|' + empId + '|' + empName;
+      const qrPayload = 'PASS|' + empId + '|' + empName + (depCode ? ('|' + depCode) : '');
       new QRCode(box, {
         text: qrPayload,
         width: 210,
@@ -1272,6 +1409,15 @@
         correctLevel: QRCode.CorrectLevel.H
       });
       document.getElementById('passHolderText').textContent = empId + '　' + empName;
+
+      const depBadge = document.getElementById('passDepBadge');
+      if (depName) {
+        depBadge.textContent = '📍 出發集合地點：' + depName;
+        depBadge.classList.remove('hidden');
+      } else {
+        depBadge.classList.add('hidden');
+      }
+
       const statusPrefix = (activeSystemMode === 'checkin') ? '現場簽到狀態：' : '目前點名狀態：';
       document.getElementById('passBusStatus').textContent = statusPrefix + (busStatusText || '尚未掃碼報到');
       startPassClock();
@@ -1286,7 +1432,7 @@
 
       const out = document.createElement('canvas');
       out.width = 420;
-      out.height = 520;
+      out.height = 540;
       const ctx = out.getContext('2d');
 
       ctx.fillStyle = '#ffffff';
@@ -1302,16 +1448,20 @@
       ctx.fillText(title.slice(0, 18), out.width / 2, 46);
 
       const drawBody = function (imgObj) {
-        ctx.drawImage(imgObj, 60, 100, 300, 300);
+        ctx.drawImage(imgObj, 60, 96, 300, 300);
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 28px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-        ctx.fillText(user.empId + '  ' + user.empName, out.width / 2, 442);
+        ctx.fillText(user.empId + '  ' + user.empName, out.width / 2, 436);
+
+        if (user.departureName) {
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+          ctx.fillText('出發地點：' + user.departureName, out.width / 2, 470);
+        }
+
         ctx.fillStyle = '#475569';
-        ctx.font = 'bold 17px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-        const hintLine = (activeSystemMode === 'checkin')
-          ? '抵達活動現場請出示此 QR Code 掃描報到'
-          : '抵達現場或上車請出示此 QR Code 給領隊掃描';
-        ctx.fillText(hintLine, out.width / 2, 480);
+        ctx.font = 'bold 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText('抵達集合地點請出示此 QR Code 掃描報到', out.width / 2, 504);
 
         const link = document.createElement('a');
         link.download = '活動通行證_' + user.empId + '_' + user.empName + '.png';
@@ -1335,7 +1485,14 @@
 
         if (res && res.isRegistered) {
           const isChecked = (res.busStatus === '已上車');
-          saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+          saveLocalUser({
+            empId: res.empId,
+            empName: res.empName,
+            departureCode: res.departureCode || '',
+            departureName: res.departureName || '',
+            totalCorrect: res.totalCorrect,
+            totalQuestions: res.totalQuestions
+          });
           updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions, isChecked);
           document.getElementById('registerFormCard').classList.add('hidden');
           document.getElementById('registerDoneCard').classList.remove('hidden');
@@ -1343,13 +1500,16 @@
           const displayBusStatus = (activeSystemMode === 'checkin')
             ? (isChecked ? ('✅ 已完成現場報到（' + (res.lastStopInfo || '') + '）') : '尚未現場掃碼報到')
             : (res.busStatus ? (res.busStatus + (res.lastStopInfo ? '（' + res.lastStopInfo + '）' : '')) : '尚未掃碼報到');
-          renderPersonalPassQR(res.empId, res.empName, displayBusStatus);
+          renderPersonalPassQR(res.empId, res.empName, res.departureCode || '', res.departureName || '', displayBusStatus);
+
+          // 若有多個出發集合點，顯示「更改我的出發集合地點」按鈕
+          document.getElementById('btnChangeDeparture').classList.toggle('hidden', cachedDepartureStops.length < 2);
 
           if (activeSystemMode === 'checkin') {
             document.getElementById('btnGoRaffleFromReg').classList.add('hidden');
             document.getElementById('btnGoLeaderboardFromReg').classList.add('hidden');
             document.getElementById('welcomeMsg').innerHTML =
-              '您已完成線上報名，抵達活動現場後請出示上方 QR Code 給工作人員掃描即可完成簽到！';
+              '您已完成線上報名，抵達集合地點後請出示上方 QR Code 給工作人員掃描即可完成簽到！';
           } else {
             const isAllClear = res.totalQuestions > 0 && res.totalCorrect >= res.totalQuestions;
             document.getElementById('btnGoRaffleFromReg').classList.toggle('hidden', !isAllClear);
@@ -1374,11 +1534,18 @@
     async function handleRegister() {
       const name = document.getElementById('regName').value.trim();
       const empId = document.getElementById('regEmpId').value.trim();
+      const depSel = document.getElementById('regDepartureSelect');
+      const depCode = depSel ? depSel.value : '';
       const errBox = document.getElementById('regError');
       const btn = document.getElementById('btnRegister');
 
       if (!name || !empId) {
         errBox.textContent = '請完整輸入「員工姓名」與「員工編號」！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (cachedDepartureStops.length >= 2 && !depCode) {
+        errBox.textContent = '請選擇您的「出發集合地點」！';
         errBox.classList.remove('hidden');
         return;
       }
@@ -1388,7 +1555,7 @@
 
       try {
         const res = await apiPostWithJitterAndRetry(
-          { action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID },
+          { action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID, departureCode: depCode },
           { minJitter: 200, maxJitter: 3500, maxRetries: 3, onStatus: function (msg) { btn.textContent = msg; } }
         );
         btn.disabled = false;
@@ -1398,13 +1565,52 @@
           errBox.classList.remove('hidden');
           return;
         }
-        saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          departureCode: res.departureCode || '',
+          departureName: res.departureName || '',
+          totalCorrect: res.totalCorrect,
+          totalQuestions: res.totalQuestions
+        });
         initRegisterView();
       } catch (err) {
         btn.disabled = false;
         btn.textContent = '🚀 完成報名並產生我的專屬 QR Code';
         errBox.textContent = '連線錯誤：' + err.message;
         errBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleChangeMyDeparture() {
+      const user = getLocalUser();
+      if (!user || cachedDepartureStops.length < 2) return;
+      const optionsText = cachedDepartureStops.map(function (s, idx) {
+        return (idx + 1) + '. ' + s.name + '（代碼 ' + s.code + '）';
+      }).join('\n');
+      const ans = prompt('請輸入新的出發集合地點編號（1 ~ ' + cachedDepartureStops.length + '）：\n' + optionsText);
+      const num = parseInt(ans, 10);
+      if (!num || num < 1 || num > cachedDepartureStops.length) return;
+      const chosen = cachedDepartureStops[num - 1];
+
+      showLoading('正在更新您的出發集合地點...');
+      try {
+        const res = await apiPost({
+          action: 'register',
+          empId: user.empId,
+          empName: user.empName,
+          deviceId: DEVICE_ID,
+          departureCode: chosen.code
+        });
+        if (res && res.success) {
+          initRegisterView();
+        } else {
+          hideLoading();
+          alert((res && res.message) || '更新失敗');
+        }
+      } catch (err) {
+        hideLoading();
+        alert('更新失敗：' + err.message);
       }
     }
 
@@ -1579,14 +1785,22 @@
     async function handleInlineRegister() {
       const name = document.getElementById('lockName').value.trim();
       const empId = document.getElementById('lockEmpId').value.trim();
+      const depSel = document.getElementById('lockDepartureSelect');
+      const depCode = depSel ? depSel.value : '';
       const errBox = document.getElementById('lockError');
       const btn = document.getElementById('btnLockRegister');
+
       if (!name || !empId) { errBox.textContent = '請輸入員工姓名與員工編號！'; errBox.classList.remove('hidden'); return; }
+      if (cachedDepartureStops.length >= 2 && !depCode) {
+        errBox.textContent = '請選擇您的出發集合地點！';
+        errBox.classList.remove('hidden');
+        return;
+      }
       errBox.classList.add('hidden');
       btn.disabled = true;
       try {
         const res = await apiPostWithJitterAndRetry(
-          { action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID },
+          { action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID, departureCode: depCode },
           { minJitter: 200, maxJitter: 3500, maxRetries: 3, onStatus: function (msg) { btn.textContent = msg; } }
         );
         btn.disabled = false;
@@ -1868,14 +2082,14 @@
       if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
     }
 
-    /* ==================== 5. 主辦單位現場報到／乘車點名儀表板 (?mode=rollcall) ==================== */
+    /* ==================== 5. 主辦單位多出發地點分流點名儀表板 (?mode=rollcall) ==================== */
     function loadScannerDeviceLabel() {
       const input = document.getElementById('scannerDeviceLabel');
       if (!input) return;
       let saved = '';
       try { saved = localStorage.getItem(SCANNER_LABEL_KEY) || ''; } catch (e) {}
       if (!saved) {
-        saved = '工作人員手機-' + Math.floor(10 + Math.random() * 89);
+        saved = '點名手機-' + Math.floor(10 + Math.random() * 89);
         try { localStorage.setItem(SCANNER_LABEL_KEY, saved); } catch (e) {}
       }
       input.value = saved;
@@ -1884,14 +2098,14 @@
     function saveScannerDeviceLabel() {
       const input = document.getElementById('scannerDeviceLabel');
       if (!input) return;
-      const val = input.value.trim() || '工作人員手機';
+      const val = input.value.trim() || '點名手機';
       input.value = val;
       try { localStorage.setItem(SCANNER_LABEL_KEY, val); } catch (e) {}
     }
 
     function getScannerDeviceLabel() {
       const input = document.getElementById('scannerDeviceLabel');
-      return (input && input.value.trim()) ? input.value.trim() : '工作人員手機';
+      return (input && input.value.trim()) ? input.value.trim() : '點名手機';
     }
 
     function playScanTone(type) {
@@ -1921,18 +2135,18 @@
       } catch (e) {}
     }
 
-    /**
-     * 安全合併後端最新名單與本機尚未送達雲端的暫存掃描紀錄（多支手機即時同步核心）
-     */
     function mergeServerPassengers(serverPassengers) {
       const map = {};
       (serverPassengers || []).forEach(function (p) {
         map[p.empId] = Object.assign({}, p);
       });
       pendingBoardQueue.forEach(function (q) {
+        const prev = map[q.empId] || {};
         map[q.empId] = {
           empId: q.empId,
           empName: q.empName,
+          departureCode: q.updateDepartureCode || prev.departureCode || '',
+          departureName: q.updateDepartureName || prev.departureName || '',
           busStatus: '已上車',
           lastStopCode: q.stopCode,
           lastStopInfo: q.stopName + ' 已報到 ' + q.clientTime + ' (' + q.deviceLabel + ')'
@@ -1965,7 +2179,7 @@
     }
 
     async function loadRollcallData(showLoader) {
-      if (showLoader) showLoading('正在同步報名名單與地點設定...');
+      if (showLoader) showLoading('正在同步各出發地點名單與點名狀態...');
       try {
         const res = await apiGet({ action: 'rollcallData' });
         if (showLoader) hideLoading();
@@ -1977,6 +2191,7 @@
 
         renderStopSelect();
         renderStopManageList();
+        renderDepartureOverview();
         renderRollcallBoard();
         document.getElementById('rcSyncStatus').textContent = '☁️ 多機已同步（' + (res.updatedAt || '') + '）';
       } catch (err) {
@@ -1984,6 +2199,12 @@
         document.getElementById('viewRollcall').classList.remove('hidden');
         document.getElementById('rcSyncStatus').textContent = '⚠️ 同步失敗：' + err.message;
       }
+    }
+
+    function getDepartureStopsList() {
+      return rcStops.filter(function (s) {
+        return s.status !== '停用' && (s.stopType === '出發集合點' || !s.stopType);
+      });
     }
 
     function renderStopSelect() {
@@ -1998,12 +2219,14 @@
       }
 
       sel.innerHTML = activeStops.map(function (s) {
-        return '<option value="' + escapeHtml(s.code) + '">' + escapeHtml(s.name) + '（' + escapeHtml(s.code) + '）</option>';
+        const tag = (s.stopType === '沿途行程站') ? '【沿途站】' : '【出發點】';
+        return '<option value="' + escapeHtml(s.code) + '">' + tag + ' ' + escapeHtml(s.name) + '</option>';
       }).join('');
 
       if (prevVal && activeStops.some(function (s) { return s.code === prevVal; })) {
         sel.value = prevVal;
       }
+      updateCohortFilterVisibility();
     }
 
     function getSelectedStop() {
@@ -2012,11 +2235,96 @@
       for (let i = 0; i < rcStops.length; i++) {
         if (rcStops[i].code === code) return rcStops[i];
       }
-      return { code: code || 'S01', name: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '目前地點' };
+      return {
+        code: code || 'S01',
+        name: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '目前地點',
+        stopType: '出發集合點'
+      };
+    }
+
+    function updateCohortFilterVisibility() {
+      const stop = getSelectedStop();
+      const depStops = getDepartureStopsList();
+      const grp = document.getElementById('rcCohortFilterGroup');
+      const sel = document.getElementById('rcCohortFilterSelect');
+      if (!grp || !sel) return;
+
+      // 當選的是「沿途行程站」且系統有 2 個以上出發點時，允許選擇點名特定出發車隊或全體
+      if (stop.stopType === '沿途行程站' && depStops.length >= 2) {
+        const prev = sel.value || 'ALL';
+        sel.innerHTML = '<option value="ALL">全部出發車隊（全體一起點名）</option>' +
+          depStops.map(function (d) {
+            return '<option value="' + escapeHtml(d.code) + '">僅點名「' + escapeHtml(d.name) + '」出發組</option>';
+          }).join('');
+        sel.value = prev;
+        grp.classList.remove('hidden');
+      } else {
+        grp.classList.add('hidden');
+      }
     }
 
     function onSelectStopChange() {
+      updateCohortFilterVisibility();
+      renderDepartureOverview();
       renderRollcallBoard();
+    }
+
+    /**
+     * 頂部「跨出發地即時總覽看板」：同時顯示全體與 A點、B點 各自已報到／應到人數
+     */
+    function renderDepartureOverview() {
+      const box = document.getElementById('departureOverviewGrid');
+      if (!box) return;
+      const depStops = getDepartureStopsList();
+      const currentStop = getSelectedStop();
+
+      // 若只有單一出發點，不需顯示跨點比較列
+      if (depStops.length < 2) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      let totalAll = rcPassengers.length;
+      let arrivedAll = 0;
+      rcPassengers.forEach(function (p) {
+        if (p.busStatus === '已上車') arrivedAll++;
+      });
+
+      let html = '<div class="ov-card all-card">' +
+        '<div class="ov-name">📊 全體總計</div>' +
+        '<div class="ov-stat">' + arrivedAll + ' / ' + totalAll + ' 人</div>' +
+        '<div class="ov-sub">各出發點合計</div>' +
+      '</div>';
+
+      depStops.forEach(function (ds) {
+        let groupTotal = 0;
+        let groupArrived = 0;
+        rcPassengers.forEach(function (p) {
+          if (p.departureCode === ds.code) {
+            groupTotal++;
+            if (p.busStatus === '已上車' && (!p.lastStopCode || p.lastStopCode === ds.code || currentStop.stopType === '沿途行程站')) {
+              groupArrived++;
+            }
+          }
+        });
+        const isCurrent = (currentStop.code === ds.code);
+        html += '<div class="ov-card ' + (isCurrent ? 'active' : '') + '" onclick="quickSwitchStop(\'' + escapeAttr(ds.code) + '\')">' +
+          '<div class="ov-name">📍 ' + escapeHtml(ds.name) + '</div>' +
+          '<div class="ov-stat">' + groupArrived + ' / ' + groupTotal + ' 人</div>' +
+          '<div class="ov-sub">' + (isCurrent ? '本機負責中' : '點擊切換至此點') + '</div>' +
+        '</div>';
+      });
+
+      box.innerHTML = html;
+    }
+
+    function quickSwitchStop(stopCode) {
+      const sel = document.getElementById('rcStopSelect');
+      if (sel) {
+        sel.value = stopCode;
+        onSelectStopChange();
+      }
     }
 
     function toggleStopManager() {
@@ -2028,8 +2336,12 @@
       const html = (!rcStops || rcStops.length === 0)
         ? '<div class="muted">尚無地點資料，請在上方輸入新增</div>'
         : rcStops.map(function (st) {
+            const isWay = (st.stopType === '沿途行程站');
+            const badge = isWay
+              ? '<span class="type-badge-way">沿途行程站</span>'
+              : '<span class="type-badge-dep">出發集合點</span>';
             return '<div class="stop-row">' +
-              '<div><strong>' + escapeHtml(st.name) + '</strong> <span class="muted">(' + escapeHtml(st.code) + ')</span></div>' +
+              '<div><strong>' + escapeHtml(st.name) + '</strong>' + badge + '</div>' +
               '<div style="display:flex; gap:6px;">' +
                 '<button class="btn btn-ghost btn-sm" style="min-height:34px; padding:4px 10px;" onclick="handleRenameStop(\'' + escapeAttr(st.code) + '\', \'' + escapeAttr(st.name) + '\')">改名</button>' +
                 '<button class="btn btn-danger btn-sm" style="min-height:34px; padding:4px 10px;" onclick="handleDeleteStop(\'' + escapeAttr(st.code) + '\', \'' + escapeAttr(st.name) + '\')">🗑️ 刪除</button>' +
@@ -2043,17 +2355,19 @@
       if (box2) box2.innerHTML = html;
     }
 
-    async function handleAddStop(inputId, btnId) {
-      const input = document.getElementById(inputId || 'newStopNameInput');
+    async function handleAddStop(inputId, typeSelectId, btnId) {
+      const input = document.getElementById(inputId);
+      const typeSel = document.getElementById(typeSelectId);
       const name = input.value.trim();
-      const btn = document.getElementById(btnId || 'btnAddStop');
+      const stopType = typeSel ? typeSel.value : '出發集合點';
+      const btn = document.getElementById(btnId);
       if (!name) { alert('請輸入新地點名稱！'); return; }
 
       const origText = btn.textContent;
       btn.disabled = true;
       btn.textContent = '新增中...';
       try {
-        const res = await apiPost({ action: 'manageStop', subAction: 'add', stopName: name });
+        const res = await apiPost({ action: 'manageStop', subAction: 'add', stopName: name, stopType: stopType });
         btn.disabled = false;
         btn.textContent = origText;
         if (!res || !res.success) { alert((res && res.message) || '新增地點失敗'); return; }
@@ -2062,10 +2376,11 @@
         rcStops = res.stops || rcStops;
         renderStopSelect();
         renderStopManageList();
+        renderDepartureOverview();
         const sel = document.getElementById('rcStopSelect');
         if (res.newStopCode && sel) {
           sel.value = res.newStopCode;
-          renderRollcallBoard();
+          onSelectStopChange();
         }
       } catch (err) {
         btn.disabled = false;
@@ -2086,6 +2401,7 @@
           rcStops = res.stops || rcStops;
           renderStopSelect();
           renderStopManageList();
+          renderDepartureOverview();
           if (statusEl) statusEl.textContent = '✅ 地點名稱已更新';
         }
       } catch (err) {
@@ -2095,7 +2411,7 @@
 
     async function handleDeleteStop(code, stopName) {
       if (rcStops.length <= 1) {
-        alert('系統至少需保留 1 個簽到地點！\n若要更換地點名稱，請點「改名」，或先新增新地點後再刪除此地點。');
+        alert('系統至少需保留 1 個地點！\n若要更換地點名稱，請點「改名」，或先新增新地點後再刪除此地點。');
         return;
       }
       if (!confirm('確定要徹底刪除地點【' + stopName + '】嗎？\n（已寫入的歷史點名紀錄仍會保留在試算表中）')) {
@@ -2113,6 +2429,7 @@
         rcStops = res.stops || [];
         renderStopSelect();
         renderStopManageList();
+        renderDepartureOverview();
         renderRollcallBoard();
         if (statusEl) statusEl.textContent = '✅ 已刪除地點【' + stopName + '】';
       } catch (err) {
@@ -2120,12 +2437,27 @@
       }
     }
 
-    /* ==================== 全員下車／重置未報到狀態 ==================== */
+    /* ==================== 分流全員下車／重置未報到狀態 ==================== */
+    function getActiveCohortFilterCode() {
+      const stop = getSelectedStop();
+      const depStops = getDepartureStopsList();
+      if (stop.stopType === '出發集合點' && depStops.length >= 2) {
+        return stop.code; // 出發集合點自動只針對本出發點的人員
+      }
+      if (stop.stopType === '沿途行程站' && depStops.length >= 2) {
+        const sel = document.getElementById('rcCohortFilterSelect');
+        return sel ? (sel.value || 'ALL') : 'ALL';
+      }
+      return 'ALL';
+    }
+
     async function handleAllDropOff() {
       const stop = getSelectedStop();
-      const promptMsg = (activeSystemMode === 'checkin')
-        ? '確定要將【' + stop.name + '】所有人重置為「尚未報到」狀態嗎？\n\n執行後所有人員將列入「尚未報到名單」，方便重新掃碼簽到。'
-        : '確定要標記【' + stop.name + '】全員下車嗎？\n\n執行後，所有同仁將轉為「下車活動中（尚未上車）」狀態，方便稍後重新上車時逐一掃碼點名。';
+      const cohortCode = getActiveCohortFilterCode();
+      const scopeLabel = (cohortCode === 'ALL') ? '全體人員' : ('僅限「' + stop.name + '」組別人員');
+
+      const promptMsg = '確定要重置【' + stop.name + '】（範圍：' + scopeLabel + '）為「尚未上車／待報到」狀態嗎？\n\n' +
+        (cohortCode !== 'ALL' ? '✅ 其他出發地點的人員狀態完全不會受影響！' : '所有人員將轉為待重新掃碼狀態。');
       if (!confirm(promptMsg)) return;
 
       const btn = document.getElementById('btnAllDropOff');
@@ -2135,17 +2467,21 @@
 
       const nowTime = new Date().toTimeString().slice(0, 5);
       rcPassengers.forEach(function (p) {
-        p.busStatus = '已下車（活動中）';
-        p.lastStopCode = stop.code;
-        p.lastStopInfo = stop.name + ' 待報到 ' + nowTime;
+        if (cohortCode === 'ALL' || p.departureCode === cohortCode) {
+          p.busStatus = '已下車（活動中）';
+          p.lastStopCode = stop.code;
+          p.lastStopInfo = stop.name + ' 待報到 ' + nowTime;
+        }
       });
+      renderDepartureOverview();
       renderRollcallBoard();
 
       try {
         const res = await apiPost({
           action: 'allDropOff',
           stopCode: stop.code,
-          stopName: stop.name
+          stopName: stop.name,
+          targetDepartureCode: cohortCode
         });
         btn.disabled = false;
         btn.textContent = origText;
@@ -2153,7 +2489,7 @@
           alert((res && res.message) || '同步失敗，請重試');
           return;
         }
-        document.getElementById('rcSyncStatus').textContent = '✅ 已於 ' + nowTime + ' 完成【' + stop.name + '】狀態重置';
+        document.getElementById('rcSyncStatus').textContent = '✅ 已於 ' + nowTime + ' 完成【' + stop.name + '】重置';
       } catch (err) {
         btn.disabled = false;
         btn.textContent = origText;
@@ -2161,7 +2497,7 @@
       }
     }
 
-    /* ==================== 上車／現場報到點名（多手機連續掃描＋即時同步） ==================== */
+    /* ==================== 多手機連續掃碼點名 ==================== */
     function toggleRollcallScanner() {
       if (isScannerRunning) stopRollcallScanner();
       else startRollcallScanner();
@@ -2222,10 +2558,11 @@
         const parts = txt.split('|');
         return {
           empId: String(parts[1] || '').trim().toUpperCase(),
-          empName: String(parts[2] || '').trim()
+          empName: String(parts[2] || '').trim(),
+          depCode: String(parts[3] || '').trim()
         };
       }
-      return { empId: txt.toUpperCase(), empName: '' };
+      return { empId: txt.toUpperCase(), empName: '', depCode: '' };
     }
 
     function onQrCodeScanned(decodedText) {
@@ -2236,7 +2573,7 @@
 
       const parsed = parsePassCode(decodedText);
       if (!parsed || !parsed.empId) return;
-      processEmployeeBoarding(parsed.empId, parsed.empName, 'QR掃碼報到');
+      processEmployeeBoarding(parsed.empId, parsed.empName, parsed.depCode, 'QR掃碼報到');
     }
 
     function handleManualBoardByInput() {
@@ -2244,37 +2581,64 @@
       const empId = input.value.trim().toUpperCase();
       if (!empId) return;
       input.value = '';
-      processEmployeeBoarding(empId, '', '手動輸入補登');
+      processEmployeeBoarding(empId, '', '', '手動輸入補登');
     }
 
-    function processEmployeeBoarding(empId, fallbackName, methodLabel) {
+    function processEmployeeBoarding(empId, fallbackName, fallbackDepCode, methodLabel) {
       const stop = getSelectedStop();
       const flash = document.getElementById('scanFlashBox');
       const nowTime = new Date().toTimeString().slice(0, 5);
       const devLabel = getScannerDeviceLabel();
+      const isDepartureStop = (stop.stopType === '出發集合點' || !stop.stopType);
 
       let person = null;
       for (let i = 0; i < rcPassengers.length; i++) {
         if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
       }
 
+      let transferredNote = '';
+      let updateDepartureCode = '';
+      let updateDepartureName = '';
+
       if (!person) {
+        // 現場首次出現的同仁，自動納入本點名單並完成報到
+        const assignedDepCode = isDepartureStop ? stop.code : (fallbackDepCode || '');
+        const assignedDepName = isDepartureStop ? stop.name : '';
         person = {
           empId: empId,
           empName: fallbackName || empId,
+          departureCode: assignedDepCode,
+          departureName: assignedDepName,
           busStatus: '已上車',
           lastStopCode: stop.code,
           lastStopInfo: stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')'
         };
         rcPassengers.push(person);
+        updateDepartureCode = assignedDepCode;
+        updateDepartureName = assignedDepName;
       } else {
         const alreadyBoardedHere = (person.busStatus === '已上車' && person.lastStopCode === stop.code);
         if (alreadyBoardedHere) {
           playScanTone('dup');
           flash.className = 'scan-flash scan-flash-dup';
-          flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 已經確認報到過囉！';
+          flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 在本站已經點過名囉！';
           return;
         }
+
+        // 若本機是某「出發集合點」，而此員工原本報到在另一個出發點，自動轉入本點並友善提示
+        if (isDepartureStop && person.departureCode && person.departureCode !== stop.code) {
+          transferredNote = '（註：原報「' + (person.departureName || person.departureCode) + '」，已自動轉入本點）';
+          person.departureCode = stop.code;
+          person.departureName = stop.name;
+          updateDepartureCode = stop.code;
+          updateDepartureName = stop.name;
+        } else if (isDepartureStop && !person.departureCode) {
+          person.departureCode = stop.code;
+          person.departureName = stop.name;
+          updateDepartureCode = stop.code;
+          updateDepartureName = stop.name;
+        }
+
         person.busStatus = '已上車';
         person.lastStopCode = stop.code;
         person.lastStopInfo = stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')';
@@ -2282,8 +2646,9 @@
 
       playScanTone('ok');
       flash.className = 'scan-flash scan-flash-ok';
-      flash.textContent = '✅ ' + person.empId + ' ' + person.empName + ' 確認報到成功！';
+      flash.textContent = '✅ ' + person.empId + ' ' + person.empName + ' 確認報到成功！' + transferredNote;
 
+      renderDepartureOverview();
       renderRollcallBoard();
 
       pendingBoardQueue.push({
@@ -2291,7 +2656,9 @@
         empName: person.empName,
         stopCode: stop.code,
         stopName: stop.name,
-        method: methodLabel + ' [' + devLabel + ']',
+        updateDepartureCode: updateDepartureCode,
+        updateDepartureName: updateDepartureName,
+        method: methodLabel + ' [' + devLabel + ']' + transferredNote,
         deviceLabel: devLabel,
         clientTime: nowTime
       });
@@ -2301,7 +2668,7 @@
     async function flushBoardQueue() {
       if (isFlushingQueue || pendingBoardQueue.length === 0) return;
       isFlushingQueue = true;
-      document.getElementById('rcSyncStatus').textContent = '📡 正在同步 ' + pendingBoardQueue.length + ' 筆報到紀錄至 Excel 試算表...';
+      document.getElementById('rcSyncStatus').textContent = '📡 正在同步 ' + pendingBoardQueue.length + ' 筆點名紀錄至 Excel 試算表...';
 
       const batch = pendingBoardQueue.splice(0, pendingBoardQueue.length);
       try {
@@ -2315,6 +2682,7 @@
         }
         if (res.passengers) {
           mergeServerPassengers(res.passengers);
+          renderDepartureOverview();
           renderRollcallBoard();
         }
         document.getElementById('rcSyncStatus').textContent = '✅ 已即時寫入 Excel 試算表（' + new Date().toTimeString().slice(0, 8) + '）';
@@ -2329,30 +2697,40 @@
 
     function renderRollcallBoard() {
       const stop = getSelectedStop();
+      const cohortCode = getActiveCohortFilterCode();
+
+      // 依出發地點分流篩選應到人員
+      const scopedPassengers = rcPassengers.filter(function (p) {
+        if (cohortCode === 'ALL') return true;
+        return p.departureCode === cohortCode;
+      });
+
       const missing = [];
       const boarded = [];
 
-      rcPassengers.forEach(function (p) {
+      scopedPassengers.forEach(function (p) {
         const isBoardedAtCurrent = (p.busStatus === '已上車' && (!p.lastStopCode || p.lastStopCode === stop.code));
         if (isBoardedAtCurrent) boarded.push(p);
         else missing.push(p);
       });
 
-      document.getElementById('kpiTotal').textContent = rcPassengers.length;
+      document.getElementById('kpiTotalLbl').textContent = (cohortCode === 'ALL') ? '全體應到人數' : '本點應到人數';
+      document.getElementById('kpiTotal').textContent = scopedPassengers.length;
       document.getElementById('kpiBoarded').textContent = boarded.length;
       document.getElementById('kpiMissing').textContent = missing.length;
 
       const missingBox = document.getElementById('missingListBox');
       if (missing.length === 0) {
-        missingBox.innerHTML = '<div class="alert alert-success" style="margin:0;">🎉 太棒了！所有已報名人員皆已完成現場報到！</div>';
+        missingBox.innerHTML = '<div class="alert alert-success" style="margin:0;">🎉 太棒了！本組應到人員皆已全數完成報到！</div>';
       } else {
         missingBox.innerHTML = missing.map(function (p) {
+          const depTag = p.departureName ? ('<span class="dep-pill">' + escapeHtml(p.departureName) + '</span>') : '';
           return '<div class="passenger-item missing">' +
             '<div>' +
-              '<strong>' + escapeHtml(p.empId) + '　' + escapeHtml(p.empName) + '</strong>' +
+              '<strong>' + escapeHtml(p.empId) + '　' + escapeHtml(p.empName) + '</strong>' + depTag +
               '<div class="muted">' + escapeHtml(p.lastStopInfo || '尚未掃碼報到') + '</div>' +
             '</div>' +
-            '<button class="btn btn-success btn-sm" onclick="processEmployeeBoarding(\'' + escapeAttr(p.empId) + '\', \'' + escapeAttr(p.empName) + '\', \'手動補登報到\')">' +
+            '<button class="btn btn-success btn-sm" onclick="processEmployeeBoarding(\'' + escapeAttr(p.empId) + '\', \'' + escapeAttr(p.empName) + '\', \'' + escapeAttr(p.departureCode || '') + '\', \'手動補登報到\')">' +
               '手動確認報到' +
             '</button>' +
           '</div>';
@@ -2361,11 +2739,12 @@
 
       const boardedBox = document.getElementById('boardedListBox');
       if (boarded.length === 0) {
-        boardedBox.innerHTML = '<div class="muted">目前尚無人掃碼報到</div>';
+        boardedBox.innerHTML = '<div class="muted">本組目前尚無人掃碼報到</div>';
       } else {
         boardedBox.innerHTML = boarded.map(function (p) {
+          const depTag = p.departureName ? ('<span class="dep-pill">' + escapeHtml(p.departureName) + '</span>') : '';
           return '<div class="passenger-item boarded">' +
-            '<div><strong>' + escapeHtml(p.empId) + '　' + escapeHtml(p.empName) + '</strong></div>' +
+            '<div><strong>' + escapeHtml(p.empId) + '　' + escapeHtml(p.empName) + '</strong>' + depTag + '</div>' +
             '<div class="muted" style="color:#166534; font-weight:700;">✅ ' + escapeHtml(p.lastStopInfo || '已報到') + '</div>' +
           '</div>';
         }).join('');
@@ -2463,17 +2842,42 @@
       }
     }
 
+    /* ==================== 匯出 Word (.docx) 與寄送 Email（修正版） ==================== */
+    let adminCachedPassengers = [];
+
     async function refreshExportParticipantCount() {
       const box = document.getElementById('exportRegSummary');
+      const filterSel = document.getElementById('exportFilterDeparture');
       if (!box) return;
       try {
         const res = await apiGet({ action: 'rollcallData' });
-        const list = (res && res.passengers) ? res.passengers : [];
-        const pages = Math.ceil(list.length / 4);
-        box.innerHTML = '👥 目前已報名人數：<strong>' + list.length + ' 人</strong>（預計產生 ' + pages + ' 頁 A4，每張卡片尺寸：長 14cm × 底 10cm）';
+        adminCachedPassengers = (res && res.passengers) ? res.passengers : [];
+        const depStops = getDepartureStopsList();
+        if (filterSel) {
+          const prev = filterSel.value || 'ALL';
+          filterSel.innerHTML = '<option value="ALL">全部出發地點（全體 ' + adminCachedPassengers.length + ' 人）</option>' +
+            depStops.map(function (d) {
+              const cnt = adminCachedPassengers.filter(function (p) { return p.departureCode === d.code; }).length;
+              return '<option value="' + escapeHtml(d.code) + '">僅匯出「' + escapeHtml(d.name) + '」（' + cnt + ' 人）</option>';
+            }).join('');
+          filterSel.value = prev;
+        }
+        updateExportFilterPreview();
       } catch (e) {
         box.textContent = '👥 目前已報名人數：點擊下方按鈕時將自動抓取最新名單';
       }
+    }
+
+    function updateExportFilterPreview() {
+      const box = document.getElementById('exportRegSummary');
+      const filterSel = document.getElementById('exportFilterDeparture');
+      if (!box) return;
+      const filterCode = filterSel ? filterSel.value : 'ALL';
+      const filtered = (filterCode === 'ALL')
+        ? adminCachedPassengers
+        : adminCachedPassengers.filter(function (p) { return p.departureCode === filterCode; });
+      const pages = Math.ceil(filtered.length / 4);
+      box.innerHTML = '👥 符合條件人數：<strong>' + filtered.length + ' 人</strong>（預計產生 ' + pages + ' 頁 A4，每張卡片尺寸：長 14cm × 底 10cm）';
     }
 
     function escapeXml(str) {
@@ -2485,8 +2889,11 @@
         .replace(/'/g, '&apos;');
     }
 
+    /**
+     * 可靠產生 QR Code PNG Base64（支援輪詢等待渲染完成，避免空白圖檔）
+     */
     function generateQrPngBase64(text, sizePx) {
-      return new Promise(function (resolve) {
+      return new Promise(function (resolve, reject) {
         const holder = document.createElement('div');
         holder.style.position = 'fixed';
         holder.style.left = '-9999px';
@@ -2502,16 +2909,33 @@
           correctLevel: QRCode.CorrectLevel.H
         });
 
-        setTimeout(function () {
+        let tries = 0;
+        const poll = function () {
+          tries++;
           const canvas = holder.querySelector('canvas');
           const img = holder.querySelector('img');
           let dataUrl = '';
-          if (canvas) dataUrl = canvas.toDataURL('image/png');
-          else if (img && img.src) dataUrl = img.src;
-          document.body.removeChild(holder);
-          const b64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : '';
-          resolve(b64);
-        }, 30);
+
+          if (canvas) {
+            try { dataUrl = canvas.toDataURL('image/png'); } catch (e) {}
+          }
+          if ((!dataUrl || dataUrl.length < 100) && img && img.src && img.src.indexOf('data:image/') === 0) {
+            dataUrl = img.src;
+          }
+
+          if (dataUrl && dataUrl.indexOf(',') !== -1 && dataUrl.length > 100) {
+            document.body.removeChild(holder);
+            resolve(dataUrl.split(',')[1]);
+            return;
+          }
+          if (tries >= 25) {
+            document.body.removeChild(holder);
+            reject(new Error('QR Code 圖片渲染逾時'));
+            return;
+          }
+          setTimeout(poll, 25);
+        };
+        setTimeout(poll, 25);
       });
     }
 
@@ -2528,15 +2952,16 @@
         '</w:tc>';
       }
 
-      const cx = 2268000;
-      const cy = 2268000;
+      const cx = 2160000; // 6.0 cm
+      const cy = 2160000;
       const docPrId = Math.floor(Math.random() * 900000) + 10000;
       const safeTitle = escapeXml(eventTitle);
       const safeOrg = escapeXml(organizer.indexOf('主辦') === 0 ? organizer : ('主辦單位：' + organizer));
       const safePerson = escapeXml(person.empId + '  ' + person.empName);
+      const safeDep = person.departureName ? escapeXml('出發地點：' + person.departureName) : '';
       const cardHint = (activeSystemMode === 'checkin')
-        ? '抵達現場請出示此 QR Code 掃描報到'
-        : '上車或抵達現場請出示此 QR Code 掃描點名';
+        ? '抵達集合地點請出示此 QR Code 掃描報到'
+        : '上車或抵達集合地點請出示此 QR Code 掃描點名';
 
       return '<w:tc>' +
         '<w:tcPr>' +
@@ -2548,23 +2973,23 @@
             '<w:right w:val="dashed" w:sz="8" w:space="0" w:color="64748B"/>' +
           '</w:tcBorders>' +
           '<w:tcMar>' +
-            '<w:top w:w="140" w:type="dxa"/>' +
-            '<w:bottom w:w="120" w:type="dxa"/>' +
+            '<w:top w:w="120" w:type="dxa"/>' +
+            '<w:bottom w:w="100" w:type="dxa"/>' +
             '<w:left w:w="140" w:type="dxa"/>' +
             '<w:right w:w="140" w:type="dxa"/>' +
           '</w:tcMar>' +
           '<w:vAlign w:val="center"/>' +
         '</w:tcPr>' +
         '<w:p>' +
-          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="40"/></w:pPr>' +
+          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="30"/></w:pPr>' +
           '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:b/><w:color w:val="0F766E"/><w:sz w:val="24"/></w:rPr><w:t>' + safeTitle + '</w:t></w:r>' +
         '</w:p>' +
         '<w:p>' +
-          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="100"/></w:pPr>' +
+          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="80"/></w:pPr>' +
           '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:color w:val="475569"/><w:sz w:val="18"/></w:rPr><w:t>' + safeOrg + '</w:t></w:r>' +
         '</w:p>' +
         '<w:p>' +
-          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="100"/></w:pPr>' +
+          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="80"/></w:pPr>' +
           '<w:r>' +
             '<w:drawing>' +
               '<wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
@@ -2593,11 +3018,17 @@
           '</w:r>' +
         '</w:p>' +
         '<w:p>' +
-          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="60"/></w:pPr>' +
-          '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:b/><w:color w:val="0F172A"/><w:sz w:val="36"/></w:rPr><w:t>' + safePerson + '</w:t></w:r>' +
-        '</w:p>' +
-        '<w:p>' +
           '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="40"/></w:pPr>' +
+          '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:b/><w:color w:val="0F172A"/><w:sz w:val="34"/></w:rPr><w:t>' + safePerson + '</w:t></w:r>' +
+        '</w:p>' +
+        (safeDep ? (
+          '<w:p>' +
+            '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="40"/></w:pPr>' +
+            '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:b/><w:color w:val="0369A1"/><w:sz w:val="22"/></w:rPr><w:t>' + safeDep + '</w:t></w:r>' +
+          '</w:p>'
+        ) : '') +
+        '<w:p>' +
+          '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="30"/></w:pPr>' +
           '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:color w:val="334155"/><w:sz w:val="18"/></w:rPr><w:t>' + escapeXml(cardHint) + '</w:t></w:r>' +
         '</w:p>' +
         '<w:p>' +
@@ -2614,10 +3045,16 @@
 
       onProgress('📡 正在從雲端讀取最新報名名單...');
       const res = await apiGet({ action: 'rollcallData' });
-      const passengers = (res && res.passengers) ? res.passengers : [];
+      const allPassengers = (res && res.passengers) ? res.passengers : [];
+
+      const filterSel = document.getElementById('exportFilterDeparture');
+      const filterCode = filterSel ? filterSel.value : 'ALL';
+      const passengers = (filterCode === 'ALL')
+        ? allPassengers
+        : allPassengers.filter(function (p) { return p.departureCode === filterCode; });
 
       if (passengers.length === 0) {
-        throw new Error('目前「報到名單」尚無任何報名者資料，請確認已有同仁完成報名後再匯出！');
+        throw new Error('目前符合條件的「報到名單」尚無任何人員資料，請確認已有同仁完成報名後再匯出！');
       }
 
       const eventTitle = (document.getElementById('cfgEventTitle').value.trim()) || document.getElementById('headerTitle').textContent || '活動報到通行證';
@@ -2630,8 +3067,8 @@
       for (let i = 0; i < passengers.length; i++) {
         const p = passengers[i];
         onProgress('🎨 正在產生第 ' + (i + 1) + ' / ' + passengers.length + ' 張專屬 QR Code（' + p.empId + ' ' + p.empName + '）...');
-        const qrText = 'PASS|' + p.empId + '|' + p.empName;
-        const pngB64 = await generateQrPngBase64(qrText, 280);
+        const qrText = 'PASS|' + p.empId + '|' + p.empName + (p.departureCode ? ('|' + p.departureCode) : '');
+        const pngB64 = await generateQrPngBase64(qrText, 220);
         const imgFilename = 'qr_' + (i + 1) + '.png';
         const rId = 'rId' + (i + 1);
 
@@ -2714,7 +3151,7 @@
       });
 
       const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const filename = eventTitle.replace(/[\\/:*?"<>|]/g, '_') + '_全體報名者QRCode_' + dateStr + '.docx';
+      const filename = eventTitle.replace(/[\\/:*?"<>|]/g, '_') + '_報名者QRCode_' + dateStr + '.docx';
 
       return {
         base64: base64Docx,
@@ -2765,7 +3202,7 @@
 
         if (!sendRes || !sendRes.success) {
           msgBox.className = 'alert alert-danger';
-          msgBox.textContent = (sendRes && sendRes.message) || '寄送 Email 失敗，請確認 GAS 已更新並授權寄信權限。';
+          msgBox.innerHTML = escapeHtml((sendRes && sendRes.message) || '寄送 Email 失敗。');
           return;
         }
 
@@ -2828,16 +3265,16 @@
         {
           id: 'qr-register',
           title: '【員工必掃】線上報名＆領取通行證',
-          subtitle: '員工輸入姓名與工號後取得個人報到 QR Code',
+          subtitle: '員工選擇出發地點並取得個人專屬 QR Code',
           url: baseUrl + '?mode=register',
           filename: '00_員工線上報名與領取通行證_QRCode.png'
         },
         {
           id: 'qr-rollcall',
-          title: '【工作人員】現場掃碼報到＆點名台',
-          subtitle: '支援多支手機同時掃描員工 QR Code 確認報到',
+          title: '【工作人員】多地點分流點名儀表板',
+          subtitle: 'A點、B點各點名員同時掃碼確認報到／上車',
           url: baseUrl + '?mode=rollcall',
-          filename: '01_工作人員現場掃碼報到台_QRCode.png'
+          filename: '01_工作人員多地點點名儀表板_QRCode.png'
         }
       ];
 
