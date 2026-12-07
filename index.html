@@ -1106,12 +1106,12 @@
             📩 現場輸入工號補寄個人 QR Code
           </div>
           <div class="muted" style="margin-bottom:8px;">
-            同仁若忘記帶或找不到 QR Code，輸入員工編號即可點選<strong>「Teams 或信箱寄送 QR Code」</strong>展開 4 種寄送方式，或直接按「雲端直接補寄 QR Code」（回信自動寄至 hugowu@cht.com.tw）。
+            同仁若忘記帶或找不到 QR Code，輸入員工編號並點選<strong>「🔍 Teams 或信箱寄送 QR Code」</strong>即可展開寄送選項。
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <input id="rcResendEmpInput" class="form-control" style="flex:1; min-width:160px; padding:10px; font-size:0.95rem;" type="text" placeholder="輸入員工編號（如 012345）">
             <button class="btn btn-primary btn-sm" onclick="handleLookupResendPass()">🔍 Teams 或信箱寄送 QR Code</button>
-            <button id="btnDirectCloudResend" class="btn btn-success btn-sm" onclick="handleDirectCloudResendPass()">☁️ 雲端直接補寄 QR Code</button>
+            <button id="btnDirectCloudResend" class="btn btn-success btn-sm hidden" onclick="handleDirectCloudResendPass()">☁️ 雲端直接補寄 QR Code</button>
           </div>
           <div id="rcResendResultBox" class="hidden" style="margin-top:10px; background:#fff; border:1px solid #bae6fd; border-radius:12px; padding:12px;"></div>
         </div>
