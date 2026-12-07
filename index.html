@@ -1106,12 +1106,12 @@
             📩 現場輸入工號補寄個人 QR Code
           </div>
           <div class="muted" style="margin-bottom:8px;">
-            同仁若忘記帶或找不到 QR Code，輸入員工編號即可<strong>一鍵由雲端直接補寄 QR Code 圖片</strong>（回信自動寄至 hugowu@cht.com.tw），或改用公司信箱 Outlook／簡訊補寄。
+            同仁若忘記帶或找不到 QR Code，輸入員工編號即可點選<strong>「Teams 或信箱寄送 QR Code」</strong>展開 4 種寄送方式，或直接按「雲端直接補寄 QR Code」（回信自動寄至 hugowu@cht.com.tw）。
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <input id="rcResendEmpInput" class="form-control" style="flex:1; min-width:160px; padding:10px; font-size:0.95rem;" type="text" placeholder="輸入員工編號（如 012345）">
-            <button id="btnDirectCloudResend" class="btn btn-primary btn-sm" onclick="handleDirectCloudResendPass()">📧 直接補寄 QR Code</button>
-            <button class="btn btn-blue btn-sm" onclick="handleLookupResendPass()">🔍 Outlook／簡訊</button>
+            <button class="btn btn-primary btn-sm" onclick="handleLookupResendPass()">🔍 Teams 或信箱寄送 QR Code</button>
+            <button id="btnDirectCloudResend" class="btn btn-success btn-sm" onclick="handleDirectCloudResendPass()">☁️ 雲端直接補寄 QR Code</button>
           </div>
           <div id="rcResendResultBox" class="hidden" style="margin-top:10px; background:#fff; border:1px solid #bae6fd; border-radius:12px; padding:12px;"></div>
         </div>
@@ -3690,7 +3690,7 @@
           empId: empId,
           baseUrl: baseUrl
         });
-        if (btn) { btn.disabled = false; btn.textContent = '📧 直接補寄 QR Code'; }
+        if (btn) { btn.disabled = false; btn.textContent = '☁️ 雲端直接補寄 QR Code'; }
 
         if (!res || !res.success) {
           box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ ' + escapeHtml((res && res.message) || '補寄失敗，請確認工號與 Email 是否正確。') + '</div>';
@@ -3702,7 +3702,7 @@
           (res.departureName ? ('｜出發地點：' + escapeHtml(res.departureName)) : '') +
           '｜Email：' + escapeHtml(res.email) + '</div>';
       } catch (err) {
-        if (btn) { btn.disabled = false; btn.textContent = '📧 直接補寄 QR Code'; }
+        if (btn) { btn.disabled = false; btn.textContent = '☁️ 雲端直接補寄 QR Code'; }
         box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ 連線失敗：' + escapeHtml(err.message) + '</div>';
       }
     }
@@ -3748,10 +3748,10 @@
         '</div>' +
         '<div class="muted" style="margin-bottom:10px;">Email：' + escapeHtml(person.email || '未填寫') + '｜手機：' + escapeHtml(person.phone || '未填寫') + '</div>' +
         '<div style="display:flex; flex-direction:column; gap:8px;">' +
-          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'outlook\')">💻 電腦 Outlook 寄送 QR 圖檔（本人信箱 .eml）</button>' +
-          '<button class="btn btn-blue btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">📱 手機信箱分享寄送 QR 圖檔（工作人員本人信箱）</button>' +
+          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">📱 Teams 或信箱寄送 QR Code（手機分享圖檔）</button>' +
           '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">☁️ 雲端直接補寄 QR 圖檔（免開信箱）</button>' +
-          '<a class="btn btn-ghost btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">💬 開啟手機簡訊補寄連結</a>' +
+          '<a class="btn btn-blue btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">💬 開啟手機簡訊補寄連結</a>' +
+          '<button class="btn btn-ghost btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'outlook\')">💻 電腦 Outlook 寄送 QR 圖檔（本人信箱 .eml）</button>' +
         '</div>';
     }
 
