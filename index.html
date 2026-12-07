@@ -777,7 +777,7 @@
             <div id="passDepBadge" class="pass-dep-badge hidden">出發地點：A地點</div>
             <div id="passBusStatus" class="pass-bus-status">報到狀態：尚未報到</div>
             <button class="btn btn-outline btn-sm" style="width:100%; margin-top:6px;" onclick="downloadPersonalPass()">
-              ⬇️ 儲存 QR Code 圖片（離線可用）
+              📷 儲存 QR Code 到手機相簿（離線可用）
             </button>
           </div>
 
@@ -1230,6 +1230,25 @@
         </div>
 
         <div id="qrGrid" class="qr-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 個人 QR Code 存相簿預覽視窗（支援長按直接存照片，不進瀏覽器下載區） -->
+  <div id="passSaveModal" class="scan-modal-overlay hidden" onclick="if(event.target===this) closePassSaveModal()">
+    <div class="scan-modal-card" style="border-color:#0f766e; padding:20px 18px 18px;">
+      <h3 style="margin:0 0 8px; font-size:1.2rem; color:#0f766e;">📷 儲存至手機相簿</h3>
+      <div class="alert alert-info" style="margin:0 0 12px; font-size:0.9rem; padding:10px 12px;">
+        👆 請<strong>長按下方圖片</strong> → 點選「<strong>儲存到照片</strong>」或「<strong>儲存圖片</strong>」，即可直接存進相簿！
+      </div>
+      <img id="passSavePreviewImg" src="" alt="專屬報到通行證" style="width:100%; max-width:300px; border-radius:12px; border:2px solid #cbd5e1; display:block; margin:0 auto 14px; -webkit-touch-callout:default;">
+      <div style="display:flex; gap:8px;">
+        <button id="btnPassSaveShare" class="btn btn-primary btn-sm hidden" style="flex:1;" onclick="shareCurrentPassFile()">
+          📤 系統儲存到照片
+        </button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="closePassSaveModal()">
+          關閉
+        </button>
       </div>
     </div>
   </div>
@@ -1856,6 +1875,32 @@
       startPassClock();
     }
 
+    let lastRenderedPassFile = null;
+
+    function openPassSaveModal(dataUrl, canNativeShare) {
+      const imgEl = document.getElementById('passSavePreviewImg');
+      const shareBtn = document.getElementById('btnPassSaveShare');
+      const modal = document.getElementById('passSaveModal');
+      if (imgEl) imgEl.src = dataUrl;
+      if (shareBtn) shareBtn.classList.toggle('hidden', !canNativeShare);
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePassSaveModal() {
+      const modal = document.getElementById('passSaveModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function shareCurrentPassFile() {
+      if (!lastRenderedPassFile || !navigator.share) return;
+      try {
+        await navigator.share({
+          files: [lastRenderedPassFile],
+          title: '我的活動報到通行證'
+        });
+      } catch (e) {}
+    }
+
     function downloadPersonalPass() {
       const user = getLocalUser();
       if (!user) return;
@@ -1880,7 +1925,7 @@
       const title = document.getElementById('headerTitle').textContent || '活動報到通行證';
       ctx.fillText(title.slice(0, 18), out.width / 2, 46);
 
-      const drawBody = function (imgObj) {
+      const drawBody = async function (imgObj) {
         ctx.drawImage(imgObj, 60, 96, 300, 300);
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 28px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
@@ -1896,9 +1941,43 @@
         ctx.font = 'bold 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
         ctx.fillText('抵達集合地點請出示此 QR Code 掃描報到', out.width / 2, 504);
 
+        const filename = '活動通行證_' + user.empId + '_' + user.empName + '.png';
+        const dataUrl = out.toDataURL('image/png');
+        const env = detectPlatformEnv();
+        const isMobile = env.isIOS || env.isAndroid;
+
+        // 1. 手機端優先呼叫原生分享面板（iOS 直接點「儲存影像」進照片 App，不進檔案下載區）
+        let canNativeShare = false;
+        if (isMobile && navigator.share && navigator.canShare && out.toBlob) {
+          try {
+            const blob = await new Promise(function (resolve) { out.toBlob(resolve, 'image/png'); });
+            if (blob) {
+              const file = new File([blob], filename, { type: 'image/png' });
+              if (navigator.canShare({ files: [file] })) {
+                lastRenderedPassFile = file;
+                canNativeShare = true;
+                try {
+                  await navigator.share({ files: [file], title: '我的活動報到通行證' });
+                  return;
+                } catch (shareErr) {
+                  // 若使用者手動按取消，不再重複跳窗；若系統阻擋則改開長按存相簿視窗
+                  if (shareErr && shareErr.name === 'AbortError') return;
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+        // 2. LINE 內建瀏覽器或舊版系統：彈出「長按圖片直接存進相簿」預覽視窗
+        if (isMobile) {
+          openPassSaveModal(dataUrl, canNativeShare);
+          return;
+        }
+
+        // 3. 電腦端則維持直接下載圖片
         const link = document.createElement('a');
-        link.download = '活動通行證_' + user.empId + '_' + user.empName + '.png';
-        link.href = out.toDataURL('image/png');
+        link.download = filename;
+        link.href = dataUrl;
         link.click();
       };
       if (sourceCanvas) drawBody(sourceCanvas);
