@@ -1220,6 +1220,9 @@
           <textarea id="reminderTextInput" class="form-control" rows="4" placeholder="例如：各位同仁好，活動將於明日上午 08:00 準時集合，請點擊下方連結開啟個人專屬 QR Code 並存至手機相簿，供現場掃描報到！"></textarea>
         </div>
         <div id="reminderMsg" class="alert hidden"></div>
+        <button id="btnAdminAutoBatchZip" class="btn btn-success" style="margin-bottom:10px;" onclick="handleAdminDownloadOutlookAutoBatchZip()">
+          ⚡ 電腦 Outlook：一鍵全自動批次寄圖包 (ZIP)（每人僅收自己 QR 圖檔）
+        </button>
         <div class="rollcall-actions" style="margin-bottom:8px;">
           <button id="btnOutlookBcc" class="btn btn-accent" onclick="handleOpenOutlookBccReminder()">
             📧 開啟 Outlook 密件副本群發
@@ -3528,7 +3531,6 @@
     }
 
     function buildEmlWithEmbeddedPng(toEmail, subject, htmlBody, pngBase64, pngFilename) {
-      const bMixed = '----=_Mixed_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const bRel = '----=_Related_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const encFilename = encodeMimeHeader(pngFilename);
       const wrappedPng = wrapBase64Lines(pngBase64);
@@ -3538,9 +3540,6 @@
         'Subject: ' + encodeMimeHeader(subject),
         'X-Unsent: 1',
         'MIME-Version: 1.0',
-        'Content-Type: multipart/mixed; boundary="' + bMixed + '"',
-        '',
-        '--' + bMixed,
         'Content-Type: multipart/related; boundary="' + bRel + '"',
         '',
         '--' + bRel,
@@ -3558,15 +3557,6 @@
         wrappedPng,
         '',
         '--' + bRel + '--',
-        '',
-        '--' + bMixed,
-        'Content-Type: image/png; name="' + encFilename + '"',
-        'Content-Transfer-Encoding: base64',
-        'Content-Disposition: attachment; filename="' + encFilename + '"',
-        '',
-        wrappedPng,
-        '',
-        '--' + bMixed + '--',
         ''
       ];
       return new Blob([lines.join('\r\n')], { type: 'message/rfc822;charset=utf-8' });
@@ -4646,6 +4636,151 @@
       copyTextToClipboard(emails, document.getElementById('btnCopyEmails'), '✅ 已複製 ' + targets.length + ' 筆 Email（可直接貼到 Outlook）');
       box.className = 'alert alert-success';
       box.textContent = '✅ 已複製 ' + targets.length + ' 筆收件人 Email，請直接開啟公司 Outlook 貼到「密件副本 (BCC)」欄位即可群發！';
+    }
+
+    function buildOutlookAutoSendVbs(eventTitle, organizer, customReminderText) {
+      const safeTitle = String(eventTitle || '活動報到通知').replace(/"/g, '""');
+      const safeOrg = String(organizer || '').replace(/"/g, '""');
+      const cleanReminder = String(customReminderText || '').trim();
+      const safeReminderHtml = cleanReminder
+        ? ('<div style=""background:#f0fdfa;border-left:4px solid #0f766e;padding:10px 12px;margin:10px 0;border-radius:6px;"">' +
+            escapeHtml(cleanReminder).replace(/\r?\n/g, '<br>').replace(/"/g, '""') + '</div>')
+        : '';
+
+      return [
+        'Option Explicit',
+        'Dim fso, scriptDir, csvPath, stream, content, lines, i, cols',
+        'Dim outlookApp, mailItem, attach, pa, sentCount, modeChoice, sendDirectly',
+        'Set fso = CreateObject("Scripting.FileSystemObject")',
+        'scriptDir = fso.GetParentFolderName(WScript.ScriptFullName)',
+        'csvPath = fso.BuildPath(scriptDir, "recipients.csv")',
+        'If Not fso.FileExists(csvPath) Then',
+        '  MsgBox "找不到 recipients.csv，請先將 ZIP 完整解壓縮後再執行！", vbCritical, "找不到名單"',
+        '  WScript.Quit',
+        'End If',
+        'Set stream = CreateObject("ADODB.Stream")',
+        'stream.Type = 2',
+        'stream.Charset = "utf-8"',
+        'stream.Open',
+        'stream.LoadFromFile csvPath',
+        'content = stream.ReadText(-1)',
+        'stream.Close',
+        'If Left(content, 1) = ChrW(&HFEFF) Then content = Mid(content, 2)',
+        'lines = Split(Replace(content, vbCrLf, vbLf), vbLf)',
+        'Dim validCount : validCount = 0',
+        'For i = 1 To UBound(lines)',
+        '  If Trim(lines(i)) <> "" Then validCount = validCount + 1',
+        'Next',
+        'modeChoice = MsgBox("即將使用您的電腦本機 Outlook 寄出個人專屬 QR Code 圖檔（共 " & validCount & " 位，每人僅收到自己的圖檔）。" & vbCrLf & vbCrLf & _',
+        '  "• 按【是 (Yes)】：直接全自動寄出所有信件" & vbCrLf & _',
+        '  "• 按【否 (No)】：先在 Outlook 開啟草稿視窗讓您確認" & vbCrLf & _',
+        '  "• 按【取消 (Cancel)】：中止執行", vbYesNoCancel + vbQuestion, "Outlook 批次寄送個人 QR 圖檔")',
+        'If modeChoice = vbCancel Then WScript.Quit',
+        'sendDirectly = (modeChoice = vbYes)',
+        'Set outlookApp = CreateObject("Outlook.Application")',
+        'sentCount = 0',
+        'For i = 1 To UBound(lines)',
+        '  If Trim(lines(i)) <> "" Then',
+        '    cols = Split(lines(i), ",")',
+        '    If UBound(cols) >= 4 Then',
+        '      Dim empId, empName, toEmail, depName, pngFile, pngPath, htmlBody',
+        '      empId = Replace(cols(0), """", "")',
+        '      empName = Replace(cols(1), """", "")',
+        '      toEmail = Replace(cols(2), """", "")',
+        '      depName = Replace(cols(3), """", "")',
+        '      pngFile = Replace(cols(4), """", "")',
+        '      pngPath = fso.BuildPath(scriptDir, "qr_cards\\" & pngFile)',
+        '      If fso.FileExists(pngPath) And InStr(toEmail, "@") > 0 Then',
+        '        Set mailItem = outlookApp.CreateItem(0)',
+        '        mailItem.To = toEmail',
+        '        mailItem.Subject = "【' + safeTitle + '】您的個人專屬報到 QR Code 通行證"',
+        '        Set attach = mailItem.Attachments.Add(pngPath, 1, 0)',
+        '        Set pa = attach.PropertyAccessor',
+        '        pa.SetProperty "http://schemas.microsoft.com/mapi/proptag/0x3712001F", "personalQrCard"',
+        '        htmlBody = "<div style=""font-family:Microsoft JhengHei,sans-serif;line-height:1.7;color:#1e293b;"">" & _',
+        '          "<h2 style=""color:#0f766e;margin-bottom:4px;"">🎫 ' + safeTitle + ' — 個人專屬報到 QR Code</h2>" & _',
+        '          "<p style=""color:#64748b;margin-top:0;"">主辦單位：' + safeOrg + '</p>" & _',
+        '          "<p><strong>" & empName & "（" & empId & "）</strong> 您好，您的出發集合地點為：<strong style=""color:#0284c7;"">" & depName & "</strong>。</p>" & _',
+        (safeReminderHtml ? ('          "' + safeReminderHtml + '" & _') : '          "" & _'),
+        '          "<p>以下為您的<strong>個人專屬報到 QR Code 圖檔</strong>，免點連結、免下載，抵達現場直接出示此圖即可掃描報到：</p>" & _',
+        '          "<div style=""margin:12px 0;""><img src=""cid:personalQrCard"" width=""320"" style=""border:2px solid #cbd5e1;border-radius:12px;""></div></div>"',
+        '        mailItem.HTMLBody = htmlBody',
+        '        If sendDirectly Then',
+        '          mailItem.Send',
+        '        Else',
+        '          mailItem.Display',
+        '        End If',
+        '        sentCount = sentCount + 1',
+        '      End If',
+        '    End If',
+        '  End If',
+        'Next',
+        'If sendDirectly Then',
+        '  MsgBox "完成！已透過您的本機 Outlook 自動寄出 " & sentCount & " 封個人 QR Code 圖檔信件！", vbInformation, "寄送完成"',
+        'Else',
+        '  MsgBox "完成！已在您的 Outlook 開啟 " & sentCount & " 封個人 QR Code 含圖草稿！", vbInformation, "草稿已開啟"',
+        'End If'
+      ].join('\r\n');
+    }
+
+    async function handleAdminDownloadOutlookAutoBatchZip() {
+      const box = document.getElementById('reminderMsg');
+      const btn = document.getElementById('btnAdminAutoBatchZip');
+      if (typeof JSZip === 'undefined') {
+        box.className = 'alert alert-danger';
+        box.textContent = '❌ 壓縮元件尚未載入完成，請重新整理頁面後再試。';
+        return;
+      }
+
+      const targets = getFilteredReminderTargets();
+      if (targets.length === 0) {
+        box.className = 'alert alert-danger';
+        box.textContent = '❌ 符合條件的名單中沒有任何真實 Email 報名者可打包！';
+        return;
+      }
+
+      btn.disabled = true;
+      box.className = 'alert alert-warning';
+      box.textContent = '⏳ 正在打包 ' + targets.length + ' 位報名者的個人 QR Code 圖檔與 Outlook 全自動寄送腳本...';
+
+      try {
+        const eventTitle = (document.getElementById('cfgEventTitle').value.trim()) || document.getElementById('headerTitle').textContent || '活動報到通知';
+        const organizer = (document.getElementById('cfgOrganizer').value.trim()) || document.getElementById('headerOrganizer').textContent.replace(/^主辦單位：/, '') || '';
+        const customReminder = (document.getElementById('reminderTextInput').value || '').trim();
+
+        const zip = new JSZip();
+        const imgFolder = zip.folder('qr_cards');
+        const csvLines = ['empId,empName,email,departureName,pngFile'];
+
+        for (let i = 0; i < targets.length; i++) {
+          const p = targets[i];
+          if (i % 5 === 0 || i === targets.length - 1) {
+            box.textContent = '🎨 正在產生第 ' + (i + 1) + ' / ' + targets.length + ' 張圖檔：' + p.empId + ' ' + p.empName + '...';
+          }
+          const card = await buildPersonalPassCardPng(p, eventTitle);
+          imgFolder.file(card.filename, card.base64, { base64: true });
+          csvLines.push([p.empId, p.empName, p.email, p.departureName || '依活動公告', card.filename]
+            .map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
+        }
+
+        zip.file('recipients.csv', '\uFEFF' + csvLines.join('\r\n'));
+        zip.file('一鍵用本機Outlook全自動寄出.vbs', '\uFEFF' + buildOutlookAutoSendVbs(eventTitle, organizer, customReminder));
+
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const zipName = eventTitle.replace(/[\\/:*?"<>|]/g, '_') + '_Outlook全自動寄圖包_' + targets.length + '人_' + dateStr + '.zip';
+        triggerBlobDownload(zipBlob, zipName);
+
+        box.className = 'alert alert-success';
+        box.innerHTML =
+          '✅ 已下載【<strong>' + escapeHtml(zipName) + '</strong>】（共 ' + targets.length + ' 位真實 Email，已自動排除測試假信箱）！<br>' +
+          '👉 <strong>操作步驟</strong>：解壓縮 ZIP → 點兩下執行 <code>一鍵用本機Outlook全自動寄出.vbs</code> → 系統會自動以您的電腦 <strong>Outlook（本人信箱）</strong>逐一寄出，每位報名者信件內直接顯示 1 張自己的 QR Code 圖檔，絕不混淆！';
+      } catch (err) {
+        box.className = 'alert alert-danger';
+        box.textContent = '❌ 打包失敗：' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function handleExportAndEmailDocx() {
