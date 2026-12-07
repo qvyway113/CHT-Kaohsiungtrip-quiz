@@ -747,7 +747,15 @@
         </div>
         <div class="form-group">
           <label for="regEmpId">員工編號</label>
-          <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：E001）" autocomplete="off">
+          <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：012345）" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email（接收活動提醒與新 QR Code）</label>
+          <input id="regEmail" class="form-control" type="email" placeholder="例如：name@cht.com.tw" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="regPhone">手機號碼（接收簡訊重寄 QR Code 用）</label>
+          <input id="regPhone" class="form-control" type="tel" placeholder="例如：0912345678" autocomplete="tel">
         </div>
 
         <!-- 多出發地點時自動顯示此選單 -->
@@ -1092,6 +1100,22 @@
           <div id="missingListBox" class="passenger-list"></div>
         </div>
 
+        <!-- 現場輸入工號直接補寄 QR Code（雲端直接寄送＋公司信箱 Outlook／簡訊） -->
+        <div style="margin-top:16px; background:#f0f9ff; border:2px solid #7dd3fc; border-radius:14px; padding:14px;">
+          <div style="font-weight:900; color:#0369a1; font-size:1.02rem; margin-bottom:6px;">
+            📩 現場輸入工號補寄個人 QR Code
+          </div>
+          <div class="muted" style="margin-bottom:8px;">
+            同仁若忘記帶或找不到 QR Code，輸入員工編號即可<strong>一鍵由雲端直接補寄 QR Code 圖片</strong>（回信自動寄至 hugowu@cht.com.tw），或改用公司信箱 Outlook／簡訊補寄。
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input id="rcResendEmpInput" class="form-control" style="flex:1; min-width:160px; padding:10px; font-size:0.95rem;" type="text" placeholder="輸入員工編號（如 012345）">
+            <button id="btnDirectCloudResend" class="btn btn-primary btn-sm" onclick="handleDirectCloudResendPass()">📧 直接補寄 QR Code</button>
+            <button class="btn btn-blue btn-sm" onclick="handleLookupResendPass()">🔍 Outlook／簡訊</button>
+          </div>
+          <div id="rcResendResultBox" class="hidden" style="margin-top:10px; background:#fff; border:1px solid #bae6fd; border-radius:12px; padding:12px;"></div>
+        </div>
+
         <!-- 已確認報到／已上車名單 -->
         <div style="margin-top:18px;">
           <div style="font-weight:900; color:#166534; font-size:1.05rem; margin-bottom:6px;" id="boardedListTitle">
@@ -1179,6 +1203,36 @@
         <div id="staffAppGrid" class="qr-grid"></div>
       </div>
 
+      <!-- 主控台新區塊：活動即將開始通知（使用公司信箱 Outlook 群發） -->
+      <div class="card" style="border:2px solid #f59e0b;">
+        <h2 class="card-title">📣 活動即將開始提醒（使用公司信箱 Outlook 群發）</h2>
+        <p class="muted" style="margin-top:0;">
+          全程使用您的<strong>公司內部信箱（Outlook）</strong>寄送，絕不會被判定為外部信件或遭公司阻擋。可選擇「一鍵開啟 Outlook 密件副本群發」或「匯出 Word＋Outlook 合併列印名單（附個人專屬 QR Code 連結）」。
+        </p>
+        <div class="form-group">
+          <label for="reminderFilterDeparture">寄送對象（出發地點）</label>
+          <select id="reminderFilterDeparture" class="form-control">
+            <option value="ALL">全部出發地點（全體有填 Email 之報名者）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reminderTextInput">活動提醒內容（將自動帶入 Outlook 內文與合併列印檔案）</label>
+          <textarea id="reminderTextInput" class="form-control" rows="4" placeholder="例如：各位同仁好，活動將於明日上午 08:00 準時集合，請點擊下方連結開啟個人專屬 QR Code 並存至手機相簿，供現場掃描報到！"></textarea>
+        </div>
+        <div id="reminderMsg" class="alert hidden"></div>
+        <div class="rollcall-actions" style="margin-bottom:8px;">
+          <button id="btnOutlookBcc" class="btn btn-accent" onclick="handleOpenOutlookBccReminder()">
+            📧 開啟 Outlook 密件副本群發
+          </button>
+          <button id="btnExportOutlookCsv" class="btn btn-primary" onclick="handleExportOutlookMailMergeCsv()">
+            📥 匯出 Outlook 合併列印 (CSV)
+          </button>
+        </div>
+        <button id="btnCopyEmails" class="btn btn-outline btn-sm" style="width:100%;" onclick="handleCopyReminderEmails()">
+          📋 僅複製收件人 Email 清單（分號分隔，可直接貼上 Outlook）
+        </button>
+      </div>
+
       <!-- 主控台第四區塊：匯出全體報名者 QR Code Word 檔並寄送 Email -->
       <div class="card">
         <h2 class="card-title">🪪 匯出報名者專屬通行證（Word 裁切版）＆ Email 寄送</h2>
@@ -1259,6 +1313,26 @@
       <div id="scanModalIcon" class="scan-modal-icon">✅</div>
       <h3 id="scanModalTitle" class="scan-modal-title">報到成功！</h3>
       <div id="scanModalDetail" class="scan-modal-detail"></div>
+
+      <!-- 地點不符時，工作人員可幫忙選擇正確地點並重寄新 QR Code -->
+      <div id="wrongStopFixBox" class="hidden" style="text-align:left; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:12px; margin-bottom:14px;">
+        <label for="wrongStopCorrectSelect" style="display:block; font-weight:800; font-size:0.9rem; color:#92400e; margin-bottom:6px;">
+          📍 或由工作人員協助更改正確地點：
+        </label>
+        <select id="wrongStopCorrectSelect" class="form-control" style="padding:10px; font-size:0.96rem; margin-bottom:8px;"></select>
+        <button id="btnUpdateStopResend" class="btn btn-blue btn-sm" style="width:100%;" onclick="handleUpdateWrongStopAndResend()">
+          🔄 更新地點並產生新 QR Code（公司信箱＋簡訊）
+        </button>
+      </div>
+
+      <!-- 更新地點完成後，提供一鍵開啟公司信箱 (Outlook) 與手機簡訊發送新 QR Code 連結 -->
+      <a id="btnSendOutlookPass" class="btn btn-primary hidden" style="margin-bottom:8px; text-decoration:none;" href="#">
+        📧 開啟公司信箱 (Outlook) 寄送新 QR Code
+      </a>
+      <a id="btnSendSmsPass" class="btn btn-blue hidden" style="margin-bottom:10px; text-decoration:none;" href="#">
+        📱 開啟手機簡訊傳送新 QR Code 給同仁
+      </a>
+
       <button id="btnScanModalOk" class="btn btn-success" onclick="closeScanConfirmModal()">
         確定（掃描下一位）
       </button>
@@ -1297,6 +1371,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     let currentStageCode = (urlParams.get('stage') || '').trim();
     let initialStopCode = (urlParams.get('stop') || '').trim();
+    let directPassEmpId = (urlParams.get('empId') || '').trim().toUpperCase();
     let currentView = 'register';
     if (urlParams.get('admin') === '1') currentView = 'admin';
     else if (urlParams.get('mode') === 'rollcall') currentView = 'rollcall';
@@ -2022,7 +2097,7 @@
     async function initRegisterView() {
       showLoading('正在確認您的報名與專屬通行證...');
       const localUser = getLocalUser();
-      const localEmpId = localUser ? localUser.empId : '';
+      const localEmpId = directPassEmpId || (localUser ? localUser.empId : '');
 
       try {
         const res = await apiGet({ action: 'session', empId: localEmpId, deviceId: DEVICE_ID });
@@ -2056,6 +2131,8 @@
     async function handleRegister() {
       const name = document.getElementById('regName').value.trim();
       const empId = document.getElementById('regEmpId').value.trim();
+      const email = (document.getElementById('regEmail') ? document.getElementById('regEmail').value.trim() : '');
+      const phone = (document.getElementById('regPhone') ? document.getElementById('regPhone').value.trim() : '');
       const depSel = document.getElementById('regDepartureSelect');
       const depCode = depSel ? depSel.value : '';
       const errBox = document.getElementById('regError');
@@ -2063,6 +2140,11 @@
 
       if (!name || !empId) {
         errBox.textContent = '請完整輸入「員工姓名」與「員工編號」！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errBox.textContent = '請輸入正確的 Email 信箱格式（用於接收活動提醒與 QR Code）！';
         errBox.classList.remove('hidden');
         return;
       }
@@ -2077,7 +2159,7 @@
 
       try {
         const res = await apiPostWithJitterAndRetry(
-          { action: 'register', empId: empId, empName: name, deviceId: DEVICE_ID, departureCode: depCode },
+          { action: 'register', empId: empId, empName: name, email: email, phone: phone, deviceId: DEVICE_ID, departureCode: depCode },
           { minJitter: 200, maxJitter: 3500, maxRetries: 3, onStatus: function (msg) { btn.textContent = msg; } }
         );
         btn.disabled = false;
@@ -3161,6 +3243,9 @@
 
       okBtn.classList.remove('hidden');
       warnBtns.classList.add('hidden');
+      document.getElementById('wrongStopFixBox').classList.add('hidden');
+      document.getElementById('btnSendSmsPass').classList.add('hidden');
+      document.getElementById('btnSendOutlookPass').classList.add('hidden');
 
       if (isDuplicate) {
         card.className = 'scan-modal-card dup';
@@ -3195,6 +3280,9 @@
       const detail = document.getElementById('scanModalDetail');
       const okBtn = document.getElementById('btnScanModalOk');
       const warnBtns = document.getElementById('scanModalWarnBtns');
+      const fixBox = document.getElementById('wrongStopFixBox');
+      const fixSel = document.getElementById('wrongStopCorrectSelect');
+      const smsBtn = document.getElementById('btnSendSmsPass');
 
       card.className = 'scan-modal-card warn';
       icon.textContent = '⚠️';
@@ -3203,11 +3291,112 @@
         '<div class="emp-big">' + escapeHtml(empId) + '　' + escapeHtml(empName) + '</div>' +
         '<div>原報名地點：<strong style="color:#dc2626;">' + escapeHtml(registeredStopName) + '</strong></div>' +
         '<div>目前點名地點：<strong style="color:#0f766e;">' + escapeHtml(currentStopName) + '</strong></div>' +
-        '<div class="muted" style="margin-top:8px;">若同仁臨時改於本點報到，請按「繼續報到」即可完成報到。</div>';
+        '<div class="muted" style="margin-top:8px;">可直接「繼續報到」，或在下方協助更改正確地點並重寄新 QR Code。</div>';
 
+      const depStops = getDepartureStopsList();
+      const curStop = getSelectedStop();
+      if (fixSel) {
+        fixSel.innerHTML = depStops.map(function (s) {
+          return '<option value="' + escapeHtml(s.code) + '"' + (s.code === curStop.code ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>';
+        }).join('');
+      }
+
+      if (fixBox) fixBox.classList.toggle('hidden', depStops.length === 0);
+      if (smsBtn) smsBtn.classList.add('hidden');
+      const olBtn = document.getElementById('btnSendOutlookPass');
+      if (olBtn) olBtn.classList.add('hidden');
       okBtn.classList.add('hidden');
       warnBtns.classList.remove('hidden');
       modal.classList.remove('hidden');
+    }
+
+    async function handleUpdateWrongStopAndResend() {
+      const req = pendingWrongStopScan;
+      if (!req) return;
+      const sel = document.getElementById('wrongStopCorrectSelect');
+      const newStopCode = sel ? sel.value : '';
+      if (!newStopCode) return;
+
+      const btn = document.getElementById('btnUpdateStopResend');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在更新地點並寄送新 QR Code...';
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      try {
+        const res = await apiPost({
+          action: 'updateDepartureAndResend',
+          empId: req.empId,
+          newDepartureCode: newStopCode,
+          baseUrl: baseUrl
+        });
+        btn.disabled = false;
+        btn.textContent = '🔄 更新地點並產生新 QR Code（公司信箱＋簡訊）';
+
+        if (!res || !res.success) {
+          alert((res && res.message) || '更新地點失敗');
+          return;
+        }
+
+        // 同步更新本地名單
+        for (let i = 0; i < rcPassengers.length; i++) {
+          if (rcPassengers[i].empId === req.empId) {
+            rcPassengers[i].departureCode = res.departureCode;
+            rcPassengers[i].departureName = res.departureName;
+            break;
+          }
+        }
+        renderDepartureOverview();
+        renderRollcallBoard();
+
+        // 切換彈窗為「更新成功＋一鍵開啟公司信箱 (Outlook) 與手機簡訊」
+        pendingWrongStopScan = null;
+        document.getElementById('scanConfirmCard').className = 'scan-modal-card';
+        document.getElementById('scanModalIcon').textContent = '✅';
+        document.getElementById('scanModalTitle').textContent = '已更新地點並產生新 QR Code';
+        document.getElementById('wrongStopFixBox').classList.add('hidden');
+        document.getElementById('scanModalWarnBtns').classList.add('hidden');
+        document.getElementById('btnScanModalOk').classList.remove('hidden');
+        document.getElementById('btnScanModalOk').className = 'btn btn-success';
+
+        document.getElementById('scanModalDetail').innerHTML =
+          '<div class="emp-big">' + escapeHtml(res.empId) + '　' + escapeHtml(res.empName) + '</div>' +
+          '<div>新報名地點：<strong style="color:#0f766e;">' + escapeHtml(res.departureName) + '</strong></div>' +
+          '<div class="muted" style="margin-top:6px;">請點下方按鈕，使用公司信箱 (Outlook) 或簡訊傳送新版 QR Code 給同仁。</div>';
+
+        const passUrl = res.passUrl || (baseUrl.replace(/\?.*$/, '') + '?mode=pass&empId=' + encodeURIComponent(res.empId));
+        const eventTitle = document.getElementById('headerTitle').textContent || '活動報到通知';
+
+        const olBtn = document.getElementById('btnSendOutlookPass');
+        if (olBtn) {
+          const mailSubject = '【' + eventTitle + '】出發地點已更新，請領取新版報到 QR Code';
+          const mailBody = res.empName + '（' + res.empId + '）您好：\n\n' +
+            '您的出發集合地點已更新為：「' + res.departureName + '」。\n' +
+            '請點擊以下連結開啟最新版專屬 QR Code，並按「儲存 QR Code 到手機相簿」：\n' + passUrl + '\n\n' +
+            '抵達現場時請出示該 QR Code 供工作人員掃描報到，謝謝！';
+          const mailTo = res.email ? encodeURIComponent(res.email) : '';
+          olBtn.href = 'mailto:' + mailTo + '?subject=' + encodeURIComponent(mailSubject) + '&body=' + encodeURIComponent(mailBody);
+          olBtn.textContent = res.email
+            ? ('📧 用公司信箱寄給 ' + res.email)
+            : '📧 開啟公司信箱 (Outlook) 寄送新 QR Code';
+          olBtn.classList.remove('hidden');
+        }
+
+        const smsBtn = document.getElementById('btnSendSmsPass');
+        if (smsBtn) {
+          const smsBody = '【' + eventTitle + '】' + res.empName + '您好，您的出發地點已更新為「' + res.departureName + '」，請點擊連結領取新版 QR Code 並存至手機相簿：' + passUrl;
+          const phoneTarget = res.phone ? encodeURIComponent(res.phone) : '';
+          const sep = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?';
+          smsBtn.href = 'sms:' + phoneTarget + sep + 'body=' + encodeURIComponent(smsBody);
+          smsBtn.textContent = res.phone
+            ? ('📱 發送簡訊給 ' + res.phone + '（附新 QR Code 連結）')
+            : '📱 開啟手機簡訊傳送新 QR Code 連結';
+          smsBtn.classList.remove('hidden');
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '🔄 更新地點並產生新 QR Code（公司信箱＋簡訊）';
+        alert('連線錯誤：' + err.message);
+      }
     }
 
     function confirmWrongStopBoarding() {
@@ -3239,6 +3428,9 @@
       modal.classList.add('hidden');
       document.getElementById('btnScanModalOk').classList.remove('hidden');
       document.getElementById('scanModalWarnBtns').classList.add('hidden');
+      document.getElementById('wrongStopFixBox').classList.add('hidden');
+      document.getElementById('btnSendSmsPass').classList.add('hidden');
+      document.getElementById('btnSendOutlookPass').classList.add('hidden');
       // 記錄關閉時間，避免手指還沒移開就立刻重掃同一張 QR Code
       lastScannedAt = Date.now();
       setTimeout(function () {
@@ -3266,6 +3458,88 @@
       if (!empId) return;
       input.value = '';
       processEmployeeBoarding(empId, '', '', '手動輸入補登', false, false);
+    }
+
+    async function handleDirectCloudResendPass(explicitEmpId) {
+      const input = document.getElementById('rcResendEmpInput');
+      const box = document.getElementById('rcResendResultBox');
+      const btn = document.getElementById('btnDirectCloudResend');
+      const empId = String(explicitEmpId || (input ? input.value : '') || '').trim().toUpperCase();
+      if (!empId) { alert('請輸入要補寄 QR Code 的員工編號！'); return; }
+
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="alert alert-warning" style="margin:0;">⏳ 正在從雲端補寄專屬 QR Code 給工號 ' + escapeHtml(empId) + ' ...</div>';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 補寄中...'; }
+
+      const baseUrl = (window.location.origin + window.location.pathname).replace(/\?.*$/, '');
+      try {
+        const res = await apiPost({
+          action: 'resendPassEmail',
+          empId: empId,
+          baseUrl: baseUrl
+        });
+        if (btn) { btn.disabled = false; btn.textContent = '📧 直接補寄 QR Code'; }
+
+        if (!res || !res.success) {
+          box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ ' + escapeHtml((res && res.message) || '補寄失敗，請確認工號與 Email 是否正確。') + '</div>';
+          return;
+        }
+        box.innerHTML =
+          '<div class="alert alert-success" style="margin:0;">✅ ' + escapeHtml(res.message) + '</div>' +
+          '<div class="muted" style="margin-top:8px;">對象：' + escapeHtml(res.empId + ' ' + res.empName) +
+          (res.departureName ? ('｜出發地點：' + escapeHtml(res.departureName)) : '') +
+          '｜Email：' + escapeHtml(res.email) + '</div>';
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = '📧 直接補寄 QR Code'; }
+        box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ 連線失敗：' + escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function handleLookupResendPass() {
+      const input = document.getElementById('rcResendEmpInput');
+      const box = document.getElementById('rcResendResultBox');
+      const empId = (input ? input.value.trim().toUpperCase() : '');
+      if (!empId) { alert('請輸入要補寄 QR Code 的員工編號！'); return; }
+
+      let person = null;
+      for (let i = 0; i < rcPassengers.length; i++) {
+        if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
+      }
+      box.classList.remove('hidden');
+      if (!person) {
+        box.innerHTML = '<div class="alert alert-danger" style="margin:0;">查無工號「' + escapeHtml(empId) + '」的報名資料，請確認是否已報名或點「立即同步」。</div>';
+        return;
+      }
+
+      const baseUrl = (window.location.origin + window.location.pathname).replace(/\?.*$/, '');
+      const passUrl = baseUrl + '?mode=pass&empId=' + encodeURIComponent(person.empId);
+      const eventTitle = document.getElementById('headerTitle').textContent || '活動報到通知';
+      const depText = person.departureName || '依活動公告';
+
+      const mailSubject = '【' + eventTitle + '】補寄您的個人專屬報到 QR Code';
+      const mailBody = person.empName + '（' + person.empId + '）您好：\n\n' +
+        '補寄您的專屬報到 QR Code 通行證（出發地點：' + depText + '）。\n' +
+        '請點擊以下連結開啟並按「儲存 QR Code 到手機相簿」：\n' + passUrl + '\n\n' +
+        '抵達現場時請出示該 QR Code 供工作人員掃描報到！';
+      const mailHref = 'mailto:' + encodeURIComponent(person.email || '') +
+        '?subject=' + encodeURIComponent(mailSubject) +
+        '&body=' + encodeURIComponent(mailBody);
+
+      const smsBody = '【' + eventTitle + '】' + person.empName + '您好，補寄您的報到 QR Code 連結（地點：' + depText + '），點開可存至手機相簿：' + passUrl;
+      const sep = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ? '&' : '?';
+      const smsHref = 'sms:' + encodeURIComponent(person.phone || '') + sep + 'body=' + encodeURIComponent(smsBody);
+
+      box.innerHTML =
+        '<div style="font-weight:900; font-size:1.05rem; color:#0f172a; margin-bottom:4px;">' +
+          escapeHtml(person.empId) + '　' + escapeHtml(person.empName) +
+          (person.departureName ? ('<span class="dep-pill">' + escapeHtml(person.departureName) + '</span>') : '') +
+        '</div>' +
+        '<div class="muted" style="margin-bottom:10px;">Email：' + escapeHtml(person.email || '未填寫') + '｜手機：' + escapeHtml(person.phone || '未填寫') + '</div>' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+          '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">☁️ 系統直接補寄 QR Code 圖片到 Email</button>' +
+          '<a class="btn btn-primary btn-sm" style="width:100%; text-decoration:none;" href="' + mailHref + '">📧 開啟公司信箱 (Outlook) 補寄連結</a>' +
+          '<a class="btn btn-blue btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">📱 開啟手機簡訊補寄連結</a>' +
+        '</div>';
     }
 
     function processEmployeeBoarding(empId, fallbackName, fallbackDepCode, methodLabel, fromCameraScan, forceWrongStop) {
@@ -3735,6 +4009,19 @@
             }).join('');
           filterSel.value = prev;
         }
+        const remSel = document.getElementById('reminderFilterDeparture');
+        if (remSel) {
+          const prevRem = remSel.value || 'ALL';
+          const hasEmailAll = adminCachedPassengers.filter(function (p) { return isRealSendableEmail(p.email); }).length;
+          remSel.innerHTML = '<option value="ALL">全部出發地點（有填 Email 共 ' + hasEmailAll + ' 人）</option>' +
+            depStops.map(function (d) {
+              const cnt = adminCachedPassengers.filter(function (p) {
+                return p.departureCode === d.code && isRealSendableEmail(p.email);
+              }).length;
+              return '<option value="' + escapeHtml(d.code) + '">僅寄給「' + escapeHtml(d.name) + '」（有填 Email ' + cnt + ' 人）</option>';
+            }).join('');
+          remSel.value = prevRem;
+        }
         updateExportFilterPreview();
       } catch (e) {
         box.textContent = '👥 目前已報名人數：點擊下方按鈕時將自動抓取最新名單';
@@ -4028,6 +4315,114 @@
         eventTitle: eventTitle,
         organizer: organizer
       };
+    }
+
+    function isRealSendableEmail(email) {
+      const e = String(email || '').trim().toLowerCase();
+      if (!e || e.indexOf('@') === -1) return false;
+      // 自動排除壓力測試隨機產生的假信箱，避免寄送給無效測試帳號
+      if (e.endsWith('@no-mail.test') || e.endsWith('@example.com') || e.endsWith('@test.invalid')) return false;
+      return true;
+    }
+
+    function getFilteredReminderTargets() {
+      const remSel = document.getElementById('reminderFilterDeparture');
+      const targetDepCode = remSel ? (remSel.value || 'ALL') : 'ALL';
+      return (adminCachedPassengers || []).filter(function (p) {
+        const hasEmail = isRealSendableEmail(p.email);
+        const matchDep = (targetDepCode === 'ALL' || p.departureCode === targetDepCode);
+        return hasEmail && matchDep;
+      });
+    }
+
+    function handleOpenOutlookBccReminder() {
+      const msgText = (document.getElementById('reminderTextInput').value || '').trim();
+      const box = document.getElementById('reminderMsg');
+      const targets = getFilteredReminderTargets();
+
+      if (targets.length === 0) {
+        box.className = 'alert alert-danger';
+        box.textContent = '符合條件的名單中沒有任何同仁填寫 Email！';
+        return;
+      }
+      if (!msgText) {
+        box.className = 'alert alert-danger';
+        box.textContent = '請先輸入活動提醒內容！';
+        return;
+      }
+
+      const baseUrl = (document.getElementById('adminBaseUrl').value.trim() || (window.location.origin + window.location.pathname)).replace(/\?.*$/, '');
+      const eventTitle = (document.getElementById('cfgEventTitle').value.trim()) || document.getElementById('headerTitle').textContent || '活動通知';
+      const emails = targets.map(function (p) { return p.email; }).join(';');
+      const subject = '【活動即將開始提醒】' + eventTitle;
+      const body = msgText + '\n\n------------------------------------\n' +
+        '🎫 查詢／儲存您的個人專屬報到 QR Code：\n' + baseUrl + '?mode=register\n' +
+        '（開啟後可直接點選「儲存 QR Code 到手機相簿」離線備用）';
+
+      const mailtoUrl = 'mailto:?bcc=' + encodeURIComponent(emails) +
+        '&subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+
+      if (mailtoUrl.length > 1900) {
+        copyTextToClipboard(emails, document.getElementById('btnCopyEmails'), '✅ 已複製全部 Email！');
+        box.className = 'alert alert-warning';
+        box.textContent = '⚠️ 收件人共 ' + targets.length + ' 人（超過單一連結長度上限），已自動為您複製全部 Email！請直接開啟 Outlook 貼上密件副本 (BCC) 寄出，或改用「匯出 Outlook 合併列印 (CSV)」。';
+        window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        return;
+      }
+
+      box.className = 'alert alert-success';
+      box.textContent = '✅ 已呼叫公司信箱 (Outlook) 並帶入 ' + targets.length + ' 位收件人（密件副本 BCC），請於 Outlook 確認後按傳送即可！';
+      window.location.href = mailtoUrl;
+    }
+
+    function handleExportOutlookMailMergeCsv() {
+      const msgText = (document.getElementById('reminderTextInput').value || '').trim();
+      const box = document.getElementById('reminderMsg');
+      const targets = getFilteredReminderTargets();
+
+      if (targets.length === 0) {
+        box.className = 'alert alert-danger';
+        box.textContent = '符合條件的名單中沒有任何同仁填寫 Email！';
+        return;
+      }
+
+      const baseUrl = (document.getElementById('adminBaseUrl').value.trim() || (window.location.origin + window.location.pathname)).replace(/\?.*$/, '');
+      const eventTitle = (document.getElementById('cfgEventTitle').value.trim()) || document.getElementById('headerTitle').textContent || '活動通知';
+      const headers = ['員工編號', '員工姓名', 'Email', '手機號碼', '出發地點', '個人專屬QR連結', '提醒內容'];
+
+      const rows = targets.map(function (p) {
+        const passUrl = baseUrl + '?mode=pass&empId=' + encodeURIComponent(p.empId);
+        return [p.empId, p.empName, p.email, p.phone || '', p.departureName || '', passUrl, msgText]
+          .map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; })
+          .join(',');
+      });
+
+      const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = eventTitle.replace(/[\\/:*?"<>|]/g, '_') + '_Outlook合併列印名單_' + targets.length + '人.csv';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+
+      box.className = 'alert alert-success';
+      box.innerHTML = '✅ 已下載 Outlook 合併列印名單（共 <strong>' + targets.length + ' 人</strong>，含每人獨立 QR Code 連結）！<br>開啟 Word → 郵件 → 選取收件者（匯入此 CSV）→ 完成與合併 → 傳送電子郵件，即可透過您的公司 Outlook 逐一寄出個人化通知信。';
+    }
+
+    function handleCopyReminderEmails() {
+      const targets = getFilteredReminderTargets();
+      const box = document.getElementById('reminderMsg');
+      if (targets.length === 0) {
+        box.className = 'alert alert-danger';
+        box.textContent = '符合條件的名單中沒有任何同仁填寫 Email！';
+        return;
+      }
+      const emails = targets.map(function (p) { return p.email; }).join('; ');
+      copyTextToClipboard(emails, document.getElementById('btnCopyEmails'), '✅ 已複製 ' + targets.length + ' 筆 Email（可直接貼到 Outlook）');
+      box.className = 'alert alert-success';
+      box.textContent = '✅ 已複製 ' + targets.length + ' 筆收件人 Email，請直接開啟公司 Outlook 貼到「密件副本 (BCC)」欄位即可群發！';
     }
 
     async function handleExportAndEmailDocx() {
