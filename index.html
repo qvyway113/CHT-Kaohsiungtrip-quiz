@@ -1408,7 +1408,20 @@
     let lastScannedCode = '';
     let lastScannedAt = 0;
     let pendingBoardQueue = [];
+    let inFlightBoardBatch = [];
+    let lastBoardActionAt = 0;
     let isFlushingQueue = false;
+
+    function sameEmpId(a, b) {
+      const s1 = String(a || '').trim().toUpperCase();
+      const s2 = String(b || '').trim().toUpperCase();
+      if (!s1 || !s2) return false;
+      if (s1 === s2) return true;
+      if (/^\d+$/.test(s1) && /^\d+$/.test(s2)) {
+        return s1.replace(/^0+/, '') === s2.replace(/^0+/, '');
+      }
+      return false;
+    }
 
     // PWA 安裝提示狀態
     let deferredInstallPrompt = null;
@@ -2757,17 +2770,25 @@
       (serverPassengers || []).forEach(function (p) {
         map[p.empId] = Object.assign({}, p);
       });
-      pendingBoardQueue.forEach(function (q) {
-        const prev = map[q.empId] || {};
-        map[q.empId] = {
-          empId: q.empId,
-          empName: q.empName,
+      const localUnconfirmed = inFlightBoardBatch.concat(pendingBoardQueue);
+      localUnconfirmed.forEach(function (q) {
+        let matchKey = q.empId;
+        if (!map[matchKey]) {
+          const keys = Object.keys(map);
+          for (let i = 0; i < keys.length; i++) {
+            if (sameEmpId(keys[i], q.empId)) { matchKey = keys[i]; break; }
+          }
+        }
+        const prev = map[matchKey] || {};
+        map[matchKey] = Object.assign({}, prev, {
+          empId: prev.empId || q.empId,
+          empName: prev.empName || q.empName,
           departureCode: q.updateDepartureCode || prev.departureCode || '',
           departureName: q.updateDepartureName || prev.departureName || '',
           busStatus: '已上車',
           lastStopCode: q.stopCode,
           lastStopInfo: q.stopName + ' 已報到 ' + q.clientTime + ' (' + q.deviceLabel + ')'
-        };
+        });
       });
       rcPassengers = Object.keys(map).map(function (k) { return map[k]; });
     }
@@ -2798,11 +2819,17 @@
 
     async function loadRollcallData(showLoader) {
       if (showLoader) showLoading('正在同步各出發地點名單與點名狀態...');
+      const reqStartedAt = Date.now();
       try {
         const res = await apiGet({ action: 'rollcallData' });
         if (showLoader) hideLoading();
         document.getElementById('viewRollcall').classList.remove('hidden');
         if (!res || !res.success) return;
+
+        // 若背景同步期間剛發生過掃碼點名，放棄此筆較舊的同步結果，避免將剛報到人員洗回未報到
+        if (!showLoader && lastBoardActionAt > reqStartedAt) {
+          return;
+        }
 
         rcStops = res.stops || [];
         mergeServerPassengers(res.passengers || []);
@@ -3606,7 +3633,7 @@
       const box = document.getElementById('rcResendResultBox');
       let person = null;
       for (let i = 0; i < rcPassengers.length; i++) {
-        if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
+        if (sameEmpId(rcPassengers[i].empId, empId)) { person = rcPassengers[i]; break; }
       }
       if (!person) {
         alert('查無工號「' + empId + '」的報名資料，請先點「立即同步」。');
@@ -3895,6 +3922,7 @@
       renderDepartureOverview();
       renderRollcallBoard();
 
+      lastBoardActionAt = Date.now();
       pendingBoardQueue.push({
         empId: person.empId,
         empName: person.empName,
@@ -3915,8 +3943,10 @@
       document.getElementById('rcSyncStatus').textContent = '📡 正在同步 ' + pendingBoardQueue.length + ' 筆點名紀錄至 Excel 試算表...';
 
       const batch = pendingBoardQueue.splice(0, pendingBoardQueue.length);
+      inFlightBoardBatch = batch.slice();
       try {
         const res = await apiPost({ action: 'boardBatch', records: batch });
+        inFlightBoardBatch = [];
         isFlushingQueue = false;
         if (!res || !res.success) {
           pendingBoardQueue = batch.concat(pendingBoardQueue);
@@ -3924,6 +3954,7 @@
           setTimeout(flushBoardQueue, 2500);
           return;
         }
+        lastBoardActionAt = Date.now();
         if (res.passengers) {
           mergeServerPassengers(res.passengers);
           renderDepartureOverview();
@@ -3932,6 +3963,7 @@
         document.getElementById('rcSyncStatus').textContent = '✅ 已即時寫入 Excel 試算表（' + new Date().toTimeString().slice(0, 8) + '）';
         if (pendingBoardQueue.length > 0) flushBoardQueue();
       } catch (err) {
+        inFlightBoardBatch = [];
         isFlushingQueue = false;
         pendingBoardQueue = batch.concat(pendingBoardQueue);
         document.getElementById('rcSyncStatus').textContent = '⚠️ 訊號不穩，已暫存 ' + pendingBoardQueue.length + ' 筆，稍後自動補傳';
