@@ -1260,7 +1260,7 @@
 
         <div class="rollcall-actions" style="margin-bottom:0;">
           <button id="btnEmailDocx" class="btn btn-primary" onclick="handleExportAndEmailDocx()">
-            📧 產生 Word 檔並寄出
+            📧 產生 Word 並用本機信箱 (Outlook) 寄出
           </button>
           <button id="btnDownloadDocx" class="btn btn-outline" onclick="handleDownloadDocxOnly()">
             ⬇️ 下載 Word 檔 (.docx)
@@ -4448,28 +4448,52 @@
           msgBox.textContent = statusText;
         });
 
-        msgBox.textContent = '📧 正在透過系統寄送 Word 附件至 ' + toEmail + ' ...';
-        const sendRes = await apiPost({
-          action: 'sendPassDocxEmail',
-          toEmail: toEmail,
-          filename: result.filename,
-          base64Data: result.base64,
-          count: result.count,
-          eventTitle: result.eventTitle,
-          organizer: result.organizer
-        });
+        const subject = '【' + result.eventTitle + '】報名者專屬 QR Code 通行證（共 ' + result.count + ' 人）';
+        const body = '您好：\n\n附件為「' + result.eventTitle + '」已報名同仁的專屬報到 QR Code Word 檔（共 ' + result.count + ' 人，單張 14cm × 10cm）。\n' +
+          (result.organizer ? ('主辦單位：' + result.organizer + '\n') : '') +
+          '\n（請確認已夾帶剛下載的附件：' + result.filename + '）';
+
+        // 手機端若支援原生檔案分享，優先呼叫分享面板（可直接選 Outlook / 郵件 App 並自動夾帶 Word 檔，以本人信箱寄出）
+        const env = detectPlatformEnv();
+        if ((env.isIOS || env.isAndroid) && navigator.share && navigator.canShare) {
+          try {
+            const docxFile = new File([result.blob], result.filename, {
+              type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            });
+            if (navigator.canShare({ files: [docxFile] })) {
+              btnEmail.disabled = false;
+              btnDown.disabled = false;
+              msgBox.className = 'alert alert-success';
+              msgBox.textContent = '✅ Word 檔已備妥！請於手機分享視窗選擇您的郵件 App（Outlook／Mail）即可用您本人信箱寄出（收件人：' + toEmail + '）。';
+              await navigator.share({ files: [docxFile], title: subject, text: '收件人：' + toEmail + '\n' + body });
+              return;
+            }
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === 'AbortError') {
+              btnEmail.disabled = false;
+              btnDown.disabled = false;
+              return;
+            }
+          }
+        }
+
+        // 電腦端（或未支援檔案分享之瀏覽器）：自動下載 Word 檔並開啟本機預設信箱 (Outlook)，使用您自己的信箱當寄件者
+        const url = URL.createObjectURL(result.blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = result.filename;
+        link.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+
+        const mailtoUrl = 'mailto:' + encodeURIComponent(toEmail) +
+          '?subject=' + encodeURIComponent(subject) +
+          '&body=' + encodeURIComponent(body);
+        window.location.href = mailtoUrl;
 
         btnEmail.disabled = false;
         btnDown.disabled = false;
-
-        if (!sendRes || !sendRes.success) {
-          msgBox.className = 'alert alert-danger';
-          msgBox.innerHTML = escapeHtml((sendRes && sendRes.message) || '寄送 Email 失敗。');
-          return;
-        }
-
         msgBox.className = 'alert alert-success';
-        msgBox.textContent = '✅ 已成功將【' + result.filename + '】（共 ' + result.count + ' 人，每張 14cm × 10cm）寄送至 ' + toEmail + '！';
+        msgBox.innerHTML = '✅ 已下載【<strong>' + escapeHtml(result.filename) + '</strong>】並開啟您的本機信箱（Outlook）！<br>寄件者將為您本人的信箱，請將剛下載的 Word 檔拖曳加入附件後按傳送即可。';
       } catch (err) {
         btnEmail.disabled = false;
         btnDown.disabled = false;
