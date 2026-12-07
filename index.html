@@ -672,9 +672,12 @@
       animation: pop 0.25s ease;
     }
     .scan-modal-card.dup { border-color: #0284c7; }
+    .scan-modal-card.warn { border-color: #f59e0b; }
     .scan-modal-icon { font-size: 4rem; line-height: 1; margin-bottom: 10px; }
-    .scan-modal-title { font-size: 1.55rem; font-weight: 900; color: #166534; margin: 0 0 10px; }
+    .scan-modal-title { font-size: 1.48rem; font-weight: 900; color: #166534; margin: 0 0 10px; }
     .scan-modal-card.dup .scan-modal-title { color: #0369a1; }
+    .scan-modal-card.warn .scan-modal-title { color: #b45309; }
+    .scan-modal-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .scan-modal-detail {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -859,7 +862,7 @@
             🏆 查看最新排行榜
           </button>
           <button class="btn btn-ghost" onclick="switchView('register')">
-            🎫 開啟我的上車通行證 QR Code
+            🎫 開啟我的報到通行證 QR Code
           </button>
         </div>
       </div>
@@ -1073,7 +1076,7 @@
           </div>
           <div class="kpi-box kpi-boarded">
             <div class="num" id="kpiBoarded">0</div>
-            <div class="lbl" id="kpiBoardedLbl">✅ 已完成報到</div>
+            <div class="lbl" id="kpiBoardedLbl">✅ 報到成功</div>
           </div>
           <div class="kpi-box kpi-missing">
             <div class="num" id="kpiMissing">0</div>
@@ -1092,7 +1095,7 @@
         <!-- 已確認報到／已上車名單 -->
         <div style="margin-top:18px;">
           <div style="font-weight:900; color:#166534; font-size:1.05rem; margin-bottom:6px;" id="boardedListTitle">
-            ✅ 已完成報到名單
+            ✅ 報到成功名單
           </div>
           <div id="boardedListBox" class="passenger-list"></div>
         </div>
@@ -1103,7 +1106,7 @@
     <div id="viewAdmin" class="hidden">
       <!-- 主控台快捷入口 -->
       <div class="card" style="background:linear-gradient(135deg,#f0fdfa,#e0f2fe); border:2px solid #0f766e;">
-        <h2 class="card-title">🚌 多出發地點分流報到＆乘車點名儀表板</h2>
+        <h2 class="card-title">📋 多出發地點分流報到＆點名儀表板</h2>
         <p class="muted" style="margin-top:0;">
           支援<strong>多個出發地點（如 A地點、B地點）各自派多位工作人員同時掃描</strong>，自動分流顯示各點應到／未到名單，並即時寫入 Google 試算表。
         </p>
@@ -1165,11 +1168,12 @@
         </div>
       </div>
 
-      <!-- 主控台第三區塊：自動產生「各出發地點・工作人員專屬 PWA App 安裝連結與 QR Code」 -->
+      <!-- 主控台第三區塊：自動產生「工作人員點名 App（全區通用＆個別區域）」 -->
       <div class="card" style="border:2px solid #0284c7;">
-        <h2 class="card-title">📲 各出發地點・工作人員專屬 App 安裝連結與 QR Code</h2>
+        <h2 class="card-title">📲 工作人員點名 App 安裝連結與 QR Code（全區通用＆個別區域）</h2>
         <p class="muted" style="margin-top:0;">
-          系統已依據上方設定的出發地點自動產生專屬安裝網址與 QR Code（內建中華電信 ESG 桌面圖示）。將網址傳給該地點工作人員（或現場掃碼），<strong>iPhone（Safari 點「加入主畫面」）與 Android（Chrome 點「安裝應用程式」）皆可一鍵安裝到手機桌面</strong>，開啟後自動鎖定該出發地點點名！
+          • <strong>推薦使用第一張「🌐 全區通用點名 App」</strong>：全體工作人員共用同一支 App 即可，掃碼後自動依參加者原報名地點完成報到。<br>
+          • <strong>選用「📍 個別區域點名 App」</strong>：若需在特定地點核對人員是否走錯集合點，可選用對應區域的 App；掃到非該區報名者時會跳出「報到地點有誤，是否繼續報到？」提醒，確認後仍可完成報到。
         </p>
 
         <div id="staffAppGrid" class="qr-grid"></div>
@@ -1230,7 +1234,7 @@
     </div>
   </div>
 
-  <!-- 鏡頭掃描報到成功確認視窗（按確定後才繼續掃描下一位） -->
+  <!-- 鏡頭掃描報到確認／地點不符提醒視窗 -->
   <div id="scanConfirmModal" class="scan-modal-overlay hidden">
     <div id="scanConfirmCard" class="scan-modal-card">
       <div id="scanModalIcon" class="scan-modal-icon">✅</div>
@@ -1239,6 +1243,14 @@
       <button id="btnScanModalOk" class="btn btn-success" onclick="closeScanConfirmModal()">
         確定（掃描下一位）
       </button>
+      <div id="scanModalWarnBtns" class="scan-modal-btn-row hidden">
+        <button class="btn btn-ghost" onclick="cancelWrongStopBoarding()">
+          ❌ 取消
+        </button>
+        <button class="btn btn-accent" onclick="confirmWrongStopBoarding()">
+          ✅ 繼續報到
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1295,6 +1307,7 @@
     let html5QrScanner = null;
     let isScannerRunning = false;
     let isScanModalOpen = false;
+    let pendingWrongStopScan = null;
     let lastScannedCode = '';
     let lastScannedAt = 0;
     let pendingBoardQueue = [];
@@ -1532,9 +1545,7 @@
 
       const passSub = document.getElementById('passCardSub');
       if (passSub) {
-        passSub.textContent = isCheckinOnly
-          ? '抵達現場請出示此碼給工作人員掃描'
-          : '集合或上車請出示此碼給工作人員掃描';
+        passSub.textContent = '抵達現場請出示此碼給工作人員掃描';
       }
 
       const rcTitle = document.getElementById('rcDashboardTitle');
@@ -1545,22 +1556,18 @@
       const missingTitle = document.getElementById('missingListTitle');
       const boardedTitle = document.getElementById('boardedListTitle');
 
-      if (rcTitle) rcTitle.textContent = isCheckinOnly ? '📋 現場 QR Code 報到點名台' : '🚌 乘車＆現場點名儀表板';
-      if (btnDrop) btnDrop.textContent = isCheckinOnly ? '🔄 開啟新一輪簽到（重置未報到）' : '🚪 本站全員下車（重置未上車）';
+      if (rcTitle) rcTitle.textContent = '📋 現場 QR Code 報到點名台';
+      if (btnDrop) btnDrop.textContent = '🔄 開啟新一輪報到（重置未報到）';
       if (btnScan && !isScannerRunning) {
-        btnScan.textContent = isCheckinOnly ? '📷 開啟鏡頭掃碼報到' : '📷 開啟鏡頭上車點名';
+        btnScan.textContent = '📷 開啟鏡頭掃碼報到';
       }
-      if (kpiBoardedLbl) kpiBoardedLbl.textContent = isCheckinOnly ? '✅ 已完成報到' : '✅ 已確認上車';
-      if (kpiMissingLbl) kpiMissingLbl.textContent = isCheckinOnly ? '⚠️ 尚未報到' : '⚠️ 尚未上車';
+      if (kpiBoardedLbl) kpiBoardedLbl.textContent = '✅ 報到成功';
+      if (kpiMissingLbl) kpiMissingLbl.textContent = '⚠️ 尚未報到';
       if (missingTitle) {
-        missingTitle.textContent = isCheckinOnly
-          ? '🚨 尚未報到名單（點按鈕可手動補登）'
-          : '🚨 尚未上車名單（點按鈕可手動補點）';
+        missingTitle.textContent = '🚨 尚未報到名單（點按鈕可手動補登）';
       }
       if (boardedTitle) {
-        boardedTitle.textContent = isCheckinOnly
-          ? '✅ 已完成報到名單'
-          : '✅ 已確認上車名單';
+        boardedTitle.textContent = '✅ 報到成功名單';
       }
     }
 
@@ -1905,9 +1912,9 @@
       document.getElementById('registerFormCard').classList.add('hidden');
       document.getElementById('registerDoneCard').classList.remove('hidden');
 
-      const displayBusStatus = (activeSystemMode === 'checkin')
-        ? (isChecked ? ('✅ 已完成現場報到（' + (res.lastStopInfo || '') + '）') : '尚未現場掃碼報到')
-        : (res.busStatus ? (res.busStatus + (res.lastStopInfo ? '（' + res.lastStopInfo + '）' : '')) : '尚未掃碼報到');
+      const displayBusStatus = isChecked
+        ? ('✅ 報到成功' + (res.lastStopInfo ? '（' + res.lastStopInfo + '）' : ''))
+        : '尚未報到';
 
       try {
         renderPersonalPassQR(res.empId, res.empName, res.departureCode || '', res.departureName || '', displayBusStatus);
@@ -2134,7 +2141,7 @@
         document.getElementById('completedTitle').textContent = '「' + res.stageName + '」' + questions.length + ' 題全數過關！';
         document.getElementById('completedDetail').innerHTML =
           '您目前三關合計已答對 <strong>' + res.totalCorrect + ' / ' + res.totalQuestions + '</strong> 題。' +
-          (isAllClear ? '<br><strong style="color:#d97706;">🎉 恭喜全部通關！立即點下方按鈕進入幸運抽獎輪盤！</strong>' : '<br>準備回遊覽車時，可開啟您的「上車通行證 QR Code」給領隊掃描！');
+          (isAllClear ? '<br><strong style="color:#d97706;">🎉 恭喜全部通關！立即點下方按鈕進入幸運抽獎輪盤！</strong>' : '<br>現場點名時，可開啟您的「報到通行證 QR Code」給工作人員掃描！');
         document.getElementById('btnGoRaffleFromStage').classList.toggle('hidden', !isAllClear);
         document.getElementById('stageCompletedCard').classList.remove('hidden');
         return;
@@ -2654,49 +2661,81 @@
       });
     }
 
+    function lookupStopNameByCode(code) {
+      if (!code) return '';
+      for (let i = 0; i < rcStops.length; i++) {
+        if (rcStops[i].code === code) return rcStops[i].name;
+      }
+      return '';
+    }
+
+    function updateRollcallModeBanner() {
+      const boundBanner = document.getElementById('rcBoundStopBanner');
+      if (!boundBanner) return;
+      const stop = getSelectedStop();
+      if (stop.isAllAuto) {
+        boundBanner.innerHTML = '🌐 目前為 <strong>全區通用點名模式</strong>：掃描任一同仁 QR Code 將自動依其「原報名地點」完成報到。';
+        boundBanner.classList.remove('hidden');
+      } else if (stop.stopType === '出發集合點' || !stop.stopType) {
+        boundBanner.innerHTML = '📍 目前為個別區域點名：<strong>' + escapeHtml(stop.name) + '</strong>（若掃到非本點報名者，將跳出地點不符提醒供您確認是否繼續報到）';
+        boundBanner.classList.remove('hidden');
+      } else {
+        boundBanner.innerHTML = '🚩 目前點名站點：<strong>' + escapeHtml(stop.name) + '</strong>';
+        boundBanner.classList.remove('hidden');
+      }
+    }
+
     function renderStopSelect() {
       const sel = document.getElementById('rcStopSelect');
       if (!sel) return;
       const prevVal = sel.value;
       const activeStops = rcStops.filter(function (s) { return s.status !== '停用'; });
 
-      if (activeStops.length === 0) {
-        sel.innerHTML = '<option value="S01">S01｜預設報到地點</option>';
-        return;
+      let optionsHtml = '<option value="ALL_AUTO">🌐【全區通用】自動依報名者地點報到（推薦）</option>';
+      if (activeStops.length > 0) {
+        optionsHtml += activeStops.map(function (s) {
+          const tag = (s.stopType === '沿途行程站') ? '【沿途站】' : '【個別區域】';
+          return '<option value="' + escapeHtml(s.code) + '">' + tag + ' ' + escapeHtml(s.name) + '</option>';
+        }).join('');
       }
-
-      sel.innerHTML = activeStops.map(function (s) {
-        const tag = (s.stopType === '沿途行程站') ? '【沿途站】' : '【出發點】';
-        return '<option value="' + escapeHtml(s.code) + '">' + tag + ' ' + escapeHtml(s.name) + '</option>';
-      }).join('');
+      sel.innerHTML = optionsHtml;
 
       if (initialStopCode && activeStops.some(function (s) { return s.code === initialStopCode; })) {
         sel.value = initialStopCode;
-        const boundBanner = document.getElementById('rcBoundStopBanner');
         const matched = getSelectedStop();
-        if (boundBanner && matched) {
-          boundBanner.innerHTML = '📌 本工作人員專屬 App 已預設鎖定站點：<strong>' + escapeHtml(matched.name) + '</strong>';
-          boundBanner.classList.remove('hidden');
+        if (matched && !matched.isAllAuto) {
           updateDynamicPwaManifest(matched.name + ' - 點名App', matched.name.slice(0, 10));
           updatePwaBannerUI(matched.name);
         }
-        initialStopCode = ''; // 套用一次後清空，保留後續手動切換自由
-      } else if (prevVal && activeStops.some(function (s) { return s.code === prevVal; })) {
+        initialStopCode = '';
+      } else if (prevVal === 'ALL_AUTO' || (prevVal && activeStops.some(function (s) { return s.code === prevVal; }))) {
         sel.value = prevVal;
+      } else {
+        sel.value = 'ALL_AUTO';
       }
+      updateRollcallModeBanner();
       updateCohortFilterVisibility();
     }
 
     function getSelectedStop() {
       const sel = document.getElementById('rcStopSelect');
-      const code = sel.value;
+      const code = sel ? sel.value : 'ALL_AUTO';
+      if (!code || code === 'ALL_AUTO') {
+        return {
+          code: 'ALL_AUTO',
+          name: '全區通用（自動依報名地點）',
+          stopType: '全區通用',
+          isAllAuto: true
+        };
+      }
       for (let i = 0; i < rcStops.length; i++) {
         if (rcStops[i].code === code) return rcStops[i];
       }
       return {
-        code: code || 'S01',
-        name: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '目前地點',
-        stopType: '出發集合點'
+        code: code,
+        name: (sel && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex].text : '目前地點',
+        stopType: '出發集合點',
+        isAllAuto: false
       };
     }
 
@@ -2707,7 +2746,7 @@
       const sel = document.getElementById('rcCohortFilterSelect');
       if (!grp || !sel) return;
 
-      if (stop.stopType === '沿途行程站' && depStops.length >= 2) {
+      if (!stop.isAllAuto && stop.stopType === '沿途行程站' && depStops.length >= 2) {
         const prev = sel.value || 'ALL';
         sel.innerHTML = '<option value="ALL">全部出發車隊（全體一起點名）</option>' +
           depStops.map(function (d) {
@@ -2722,11 +2761,14 @@
 
     function onSelectStopChange() {
       const stop = getSelectedStop();
+      updateRollcallModeBanner();
       updateCohortFilterVisibility();
       renderDepartureOverview();
       renderRollcallBoard();
-      if (stop && stop.name) {
+      if (stop && !stop.isAllAuto && stop.name) {
         updatePwaBannerUI(stop.name);
+      } else {
+        updatePwaBannerUI('全區通用');
       }
     }
 
@@ -2748,10 +2790,11 @@
         if (p.busStatus === '已上車') arrivedAll++;
       });
 
-      let html = '<div class="ov-card all-card">' +
-        '<div class="ov-name">📊 全體總進度</div>' +
+      const isAllActive = !!currentStop.isAllAuto;
+      let html = '<div class="ov-card all-card ' + (isAllActive ? 'active' : '') + '" onclick="quickSwitchStop(\'ALL_AUTO\')">' +
+        '<div class="ov-name">🌐 全區總進度</div>' +
         '<div class="ov-stat">' + arrivedAll + ' / ' + totalAll + ' 人</div>' +
-        '<div class="ov-sub">全體合計</div>' +
+        '<div class="ov-sub">' + (isAllActive ? '目前全區點名中' : '點擊切換全區通用') + '</div>' +
       '</div>';
 
       depStops.forEach(function (ds) {
@@ -2760,16 +2803,16 @@
         rcPassengers.forEach(function (p) {
           if (p.departureCode === ds.code) {
             groupTotal++;
-            if (p.busStatus === '已上車' && (!p.lastStopCode || p.lastStopCode === ds.code || currentStop.stopType === '沿途行程站')) {
+            if (p.busStatus === '已上車' && (currentStop.isAllAuto || !p.lastStopCode || p.lastStopCode === ds.code || currentStop.stopType === '沿途行程站')) {
               groupArrived++;
             }
           }
         });
-        const isCurrent = (currentStop.code === ds.code);
+        const isCurrent = (!currentStop.isAllAuto && currentStop.code === ds.code);
         html += '<div class="ov-card ' + (isCurrent ? 'active' : '') + '" onclick="quickSwitchStop(\'' + escapeAttr(ds.code) + '\')">' +
           '<div class="ov-name">📍 ' + escapeHtml(ds.name) + '</div>' +
           '<div class="ov-stat">' + groupArrived + ' / ' + groupTotal + ' 人</div>' +
-          '<div class="ov-sub">' + (isCurrent ? '目前點名中' : '點擊切換至此點') + '</div>' +
+          '<div class="ov-sub">' + (isCurrent ? '目前定點核對中' : '點擊切換此區核對') + '</div>' +
         '</div>';
       });
 
@@ -2900,6 +2943,7 @@
     /* ==================== 分流全員下車／重置未報到狀態 ==================== */
     function getActiveCohortFilterCode() {
       const stop = getSelectedStop();
+      if (stop.isAllAuto) return 'ALL';
       const depStops = getDepartureStopsList();
       if (stop.stopType === '出發集合點' && depStops.length >= 2) {
         return stop.code;
@@ -2916,7 +2960,7 @@
       const cohortCode = getActiveCohortFilterCode();
       const scopeLabel = (cohortCode === 'ALL') ? '全體人員' : ('僅限「' + stop.name + '」組別人員');
 
-      const promptMsg = '確定要重置【' + stop.name + '】（範圍：' + scopeLabel + '）為「尚未上車／待報到」狀態嗎？\n\n' +
+      const promptMsg = '確定要重置【' + stop.name + '】（範圍：' + scopeLabel + '）為「尚未報到」狀態嗎？\n\n' +
         (cohortCode !== 'ALL' ? '✅ 其他出發地點的人員狀態完全不會受影響！' : '所有人員將轉為待重新掃碼狀態。');
       if (!confirm(promptMsg)) return;
 
@@ -3027,12 +3071,17 @@
 
     function showScanConfirmModal(isDuplicate, empId, empName, stopName, timeText, extraNote) {
       isScanModalOpen = true;
+      pendingWrongStopScan = null;
       const modal = document.getElementById('scanConfirmModal');
       const card = document.getElementById('scanConfirmCard');
       const icon = document.getElementById('scanModalIcon');
       const title = document.getElementById('scanModalTitle');
       const detail = document.getElementById('scanModalDetail');
       const okBtn = document.getElementById('btnScanModalOk');
+      const warnBtns = document.getElementById('scanModalWarnBtns');
+
+      okBtn.classList.remove('hidden');
+      warnBtns.classList.add('hidden');
 
       if (isDuplicate) {
         card.className = 'scan-modal-card dup';
@@ -3041,8 +3090,8 @@
         okBtn.className = 'btn btn-blue';
         detail.innerHTML =
           '<div class="emp-big">' + escapeHtml(empId) + '　' + escapeHtml(empName) + '</div>' +
-          '<div>地點：<strong>' + escapeHtml(stopName) + '</strong></div>' +
-          '<div class="muted" style="margin-top:4px;">在本站已經完成過報到，無需重複登記。</div>';
+          '<div>報到地點：<strong>' + escapeHtml(stopName) + '</strong></div>' +
+          '<div class="muted" style="margin-top:4px;">已完成過報到，無需重複登記。</div>';
       } else {
         card.className = 'scan-modal-card';
         icon.textContent = '✅';
@@ -3058,9 +3107,59 @@
       modal.classList.remove('hidden');
     }
 
+    function showWrongStopConfirmModal(empId, empName, registeredStopName, currentStopName) {
+      isScanModalOpen = true;
+      const modal = document.getElementById('scanConfirmModal');
+      const card = document.getElementById('scanConfirmCard');
+      const icon = document.getElementById('scanModalIcon');
+      const title = document.getElementById('scanModalTitle');
+      const detail = document.getElementById('scanModalDetail');
+      const okBtn = document.getElementById('btnScanModalOk');
+      const warnBtns = document.getElementById('scanModalWarnBtns');
+
+      card.className = 'scan-modal-card warn';
+      icon.textContent = '⚠️';
+      title.textContent = '報到地點有誤，是否繼續報到？';
+      detail.innerHTML =
+        '<div class="emp-big">' + escapeHtml(empId) + '　' + escapeHtml(empName) + '</div>' +
+        '<div>原報名地點：<strong style="color:#dc2626;">' + escapeHtml(registeredStopName) + '</strong></div>' +
+        '<div>目前點名地點：<strong style="color:#0f766e;">' + escapeHtml(currentStopName) + '</strong></div>' +
+        '<div class="muted" style="margin-top:8px;">若同仁臨時改於本點報到，請按「繼續報到」即可完成報到。</div>';
+
+      okBtn.classList.add('hidden');
+      warnBtns.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    }
+
+    function confirmWrongStopBoarding() {
+      const req = pendingWrongStopScan;
+      pendingWrongStopScan = null;
+      if (!req) {
+        closeScanConfirmModal();
+        return;
+      }
+      // 執行強制報到並轉為顯示「報到成功」結果（或直接完成）
+      processEmployeeBoarding(req.empId, req.fallbackName, req.fallbackDepCode, req.methodLabel, req.fromCameraScan, true);
+      if (!req.fromCameraScan) {
+        closeScanConfirmModal();
+      }
+    }
+
+    function cancelWrongStopBoarding() {
+      pendingWrongStopScan = null;
+      const flash = document.getElementById('scanFlashBox');
+      if (flash) {
+        flash.className = 'scan-flash scan-flash-dup';
+        flash.textContent = '已取消報到，請繼續掃描下一位同仁...';
+      }
+      closeScanConfirmModal();
+    }
+
     function closeScanConfirmModal() {
       const modal = document.getElementById('scanConfirmModal');
       modal.classList.add('hidden');
+      document.getElementById('btnScanModalOk').classList.remove('hidden');
+      document.getElementById('scanModalWarnBtns').classList.add('hidden');
       // 記錄關閉時間，避免手指還沒移開就立刻重掃同一張 QR Code
       lastScannedAt = Date.now();
       setTimeout(function () {
@@ -3069,7 +3168,7 @@
     }
 
     function onQrCodeScanned(decodedText) {
-      // 確認視窗顯示期間暫停掃描，等待工作人員按「確定」後再掃下一位
+      // 確認視窗顯示期間暫停掃描，等待工作人員按「確定」或選擇後再掃下一位
       if (isScanModalOpen) return;
 
       const now = Date.now();
@@ -3079,7 +3178,7 @@
 
       const parsed = parsePassCode(decodedText);
       if (!parsed || !parsed.empId) return;
-      processEmployeeBoarding(parsed.empId, parsed.empName, parsed.depCode, 'QR掃碼報到', true);
+      processEmployeeBoarding(parsed.empId, parsed.empName, parsed.depCode, 'QR掃碼報到', true, false);
     }
 
     function handleManualBoardByInput() {
@@ -3087,43 +3186,78 @@
       const empId = input.value.trim().toUpperCase();
       if (!empId) return;
       input.value = '';
-      processEmployeeBoarding(empId, '', '', '手動輸入補登');
+      processEmployeeBoarding(empId, '', '', '手動輸入補登', false, false);
     }
 
-    function processEmployeeBoarding(empId, fallbackName, fallbackDepCode, methodLabel, fromCameraScan) {
+    function processEmployeeBoarding(empId, fallbackName, fallbackDepCode, methodLabel, fromCameraScan, forceWrongStop) {
       const stop = getSelectedStop();
       const flash = document.getElementById('scanFlashBox');
       const nowTime = new Date().toTimeString().slice(0, 5);
       const devLabel = getScannerDeviceLabel();
-      const isDepartureStop = (stop.stopType === '出發集合點' || !stop.stopType);
+      const isAllAuto = !!stop.isAllAuto;
+      const isDepartureStop = (!isAllAuto && (stop.stopType === '出發集合點' || !stop.stopType));
 
       let person = null;
       for (let i = 0; i < rcPassengers.length; i++) {
         if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
       }
 
+      let targetStopCode = stop.code;
+      let targetStopName = stop.name;
       let transferredNote = '';
       let updateDepartureCode = '';
       let updateDepartureName = '';
 
-      if (!person) {
-        const assignedDepCode = isDepartureStop ? stop.code : (fallbackDepCode || '');
-        const assignedDepName = isDepartureStop ? stop.name : '';
-        person = {
-          empId: empId,
-          empName: fallbackName || empId,
-          departureCode: assignedDepCode,
-          departureName: assignedDepName,
-          busStatus: '已上車',
-          lastStopCode: stop.code,
-          lastStopInfo: stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')'
-        };
-        rcPassengers.push(person);
-        updateDepartureCode = assignedDepCode;
-        updateDepartureName = assignedDepName;
+      if (isAllAuto) {
+        // ===== 模式 A：全區通用點名模式（自動依參加者原報名地點完成報到） =====
+        const depStops = getDepartureStopsList();
+        const defaultDep = depStops.length > 0 ? depStops[0] : { code: 'S01', name: '預設集合點' };
+        const regCode = (person && person.departureCode) || fallbackDepCode || defaultDep.code;
+        const regName = (person && person.departureName) || lookupStopNameByCode(regCode) || defaultDep.name;
+
+        targetStopCode = regCode;
+        targetStopName = regName;
+
+        if (!person) {
+          person = {
+            empId: empId,
+            empName: fallbackName || empId,
+            departureCode: regCode,
+            departureName: regName,
+            busStatus: '已上車',
+            lastStopCode: regCode,
+            lastStopInfo: regName + ' 已報到 ' + nowTime + ' (' + devLabel + ')'
+          };
+          rcPassengers.push(person);
+          updateDepartureCode = regCode;
+          updateDepartureName = regName;
+        } else {
+          if (person.busStatus === '已上車') {
+            playScanTone('dup');
+            flash.className = 'scan-flash scan-flash-dup';
+            flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 已經完成過報到囉！';
+            if (fromCameraScan) {
+              showScanConfirmModal(true, person.empId, person.empName, regName, nowTime, '');
+            }
+            return;
+          }
+          if (!person.departureCode) {
+            person.departureCode = regCode;
+            person.departureName = regName;
+            updateDepartureCode = regCode;
+            updateDepartureName = regName;
+          }
+          person.busStatus = '已上車';
+          person.lastStopCode = regCode;
+          person.lastStopInfo = regName + ' 已報到 ' + nowTime + ' (' + devLabel + ')';
+        }
       } else {
-        const alreadyBoardedHere = (person.busStatus === '已上車' && person.lastStopCode === stop.code);
-        if (alreadyBoardedHere) {
+        // ===== 模式 B：個別區域點名模式（含地點不符檢查提醒） =====
+        const origDepCode = (person && person.departureCode) || fallbackDepCode || '';
+        const origDepName = (person && person.departureName) || lookupStopNameByCode(origDepCode) || origDepCode;
+
+        // 1. 先檢查是否已於本站報到過
+        if (person && person.busStatus === '已上車' && person.lastStopCode === stop.code) {
           playScanTone('dup');
           flash.className = 'scan-flash scan-flash-dup';
           flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 在本站已經點過名囉！';
@@ -3133,29 +3267,63 @@
           return;
         }
 
-        if (isDepartureStop && person.departureCode && person.departureCode !== stop.code) {
-          transferredNote = '（註：原報「' + (person.departureName || person.departureCode) + '」，已自動轉入本點）';
-          person.departureCode = stop.code;
-          person.departureName = stop.name;
-          updateDepartureCode = stop.code;
-          updateDepartureName = stop.name;
-        } else if (isDepartureStop && !person.departureCode) {
-          person.departureCode = stop.code;
-          person.departureName = stop.name;
-          updateDepartureCode = stop.code;
-          updateDepartureName = stop.name;
+        // 2. 檢查是否跑錯報到地點（原報名地點與目前點名地點不符）
+        if (isDepartureStop && origDepCode && origDepCode !== stop.code && !forceWrongStop) {
+          playScanTone('dup');
+          const displayName = (person && person.empName) || fallbackName || empId;
+          flash.className = 'scan-flash scan-flash-err';
+          flash.textContent = '⚠️ 報到地點有誤：' + empId + ' ' + displayName + ' 原報「' + origDepName + '」';
+          pendingWrongStopScan = {
+            empId: empId,
+            fallbackName: fallbackName,
+            fallbackDepCode: fallbackDepCode,
+            methodLabel: methodLabel,
+            fromCameraScan: !!fromCameraScan
+          };
+          showWrongStopConfirmModal(empId, displayName, origDepName, stop.name);
+          return;
         }
 
-        person.busStatus = '已上車';
-        person.lastStopCode = stop.code;
-        person.lastStopInfo = stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')';
+        // 3. 地點正確，或工作人員於提醒後確認「繼續報到」
+        if (!person) {
+          const assignedDepCode = isDepartureStop ? stop.code : (fallbackDepCode || '');
+          const assignedDepName = isDepartureStop ? stop.name : '';
+          person = {
+            empId: empId,
+            empName: fallbackName || empId,
+            departureCode: assignedDepCode,
+            departureName: assignedDepName,
+            busStatus: '已上車',
+            lastStopCode: stop.code,
+            lastStopInfo: stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')'
+          };
+          rcPassengers.push(person);
+          updateDepartureCode = assignedDepCode;
+          updateDepartureName = assignedDepName;
+        } else {
+          if (isDepartureStop && origDepCode && origDepCode !== stop.code) {
+            transferredNote = '（原報「' + origDepName + '」，已改於本點完成報到）';
+            person.departureCode = stop.code;
+            person.departureName = stop.name;
+            updateDepartureCode = stop.code;
+            updateDepartureName = stop.name;
+          } else if (isDepartureStop && !person.departureCode) {
+            person.departureCode = stop.code;
+            person.departureName = stop.name;
+            updateDepartureCode = stop.code;
+            updateDepartureName = stop.name;
+          }
+          person.busStatus = '已上車';
+          person.lastStopCode = stop.code;
+          person.lastStopInfo = stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')';
+        }
       }
 
       playScanTone('ok');
       flash.className = 'scan-flash scan-flash-ok';
-      flash.textContent = '✅ ' + person.empId + ' ' + person.empName + ' 報到成功！' + transferredNote;
+      flash.textContent = '✅ ' + person.empId + ' ' + person.empName + ' 報到成功（' + targetStopName + '）！' + transferredNote;
       if (fromCameraScan) {
-        showScanConfirmModal(false, person.empId, person.empName, stop.name, nowTime, transferredNote);
+        showScanConfirmModal(false, person.empId, person.empName, targetStopName, nowTime, transferredNote);
       }
 
       renderDepartureOverview();
@@ -3164,8 +3332,8 @@
       pendingBoardQueue.push({
         empId: person.empId,
         empName: person.empName,
-        stopCode: stop.code,
-        stopName: stop.name,
+        stopCode: targetStopCode,
+        stopName: targetStopName,
         updateDepartureCode: updateDepartureCode,
         updateDepartureName: updateDepartureName,
         method: methodLabel + ' [' + devLabel + ']' + transferredNote,
@@ -3218,7 +3386,9 @@
       const boarded = [];
 
       scopedPassengers.forEach(function (p) {
-        const isBoardedAtCurrent = (p.busStatus === '已上車' && (!p.lastStopCode || p.lastStopCode === stop.code));
+        const isBoardedAtCurrent = stop.isAllAuto
+          ? (p.busStatus === '已上車')
+          : (p.busStatus === '已上車' && (!p.lastStopCode || p.lastStopCode === stop.code));
         if (isBoardedAtCurrent) boarded.push(p);
         else missing.push(p);
       });
@@ -3254,7 +3424,7 @@
           const depTag = p.departureName ? ('<span class="dep-pill">' + escapeHtml(p.departureName) + '</span>') : '';
           return '<div class="passenger-item boarded">' +
             '<div><strong>' + escapeHtml(p.empId) + '　' + escapeHtml(p.empName) + '</strong>' + depTag + '</div>' +
-            '<div class="muted" style="color:#166534; font-weight:700;">✅ ' + escapeHtml(p.lastStopInfo || '已報到') + '</div>' +
+            '<div class="muted" style="color:#166534; font-weight:700;">✅ 報到成功（' + escapeHtml(p.lastStopInfo || '已報到') + '）</div>' +
           '</div>';
         }).join('');
       }
@@ -3369,29 +3539,43 @@
         return;
       }
 
+      // 1. 最優先產出「全區通用點名 App」（預設推薦，全體工作人員共用 1 支即可）
+      const allAppUrl = baseUrl + '?mode=rollcall';
+      const allCard = document.createElement('div');
+      allCard.className = 'app-install-card';
+      allCard.style.borderColor = '#0284c7';
+      allCard.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%)';
+      allCard.innerHTML =
+        '<span class="pass-tag" style="margin-bottom:0; background:#0284c7;">⭐ 推薦・全體共用 1 支即可</span>' +
+        '<h3>🌐【全區通用】工作人員點名 App</h3>' +
+        '<div class="muted" style="font-size:0.8rem;">自動依參加者原報名地點完成報到，免分地點安裝</div>' +
+        '<div class="qr-box" id="staff-app-qr-ALL_AUTO"></div>' +
+        '<div class="app-url-box">' + escapeHtml(allAppUrl) + '</div>' +
+        '<button id="staff-app-copy-ALL_AUTO" class="btn btn-primary btn-sm" style="width:100%;" onclick="copyStaffAppUrl(\'' + escapeAttr(allAppUrl) + '\', \'staff-app-copy-ALL_AUTO\')">📋 複製全區通用連結</button>' +
+        '<button class="btn btn-outline btn-sm" style="width:100%;" onclick="downloadStaffAppQR(\'staff-app-qr-ALL_AUTO\', \'全區通用\', \'工作人員App_全區通用_安裝QRCode.png\')">⬇️ 下載 App 安裝 QR 圖卡</button>';
+      grid.appendChild(allCard);
+      createSafeQRCode(document.getElementById('staff-app-qr-ALL_AUTO'), allAppUrl, 220);
+
+      // 2. 選用：個別區域點名 App（含地點不符檢查提醒）
       const depStops = getDepartureStopsList();
       const targetStops = depStops.length > 0 ? depStops : rcStops.filter(function (s) { return s.status !== '停用'; });
-
-      if (targetStops.length === 0) {
-        grid.innerHTML = '<div class="alert alert-warning">尚未設定任何出發地點，請先在上方新增出發地點。</div>';
-        return;
-      }
 
       targetStops.forEach(function (st) {
         const appUrl = baseUrl + '?mode=rollcall&stop=' + encodeURIComponent(st.code);
         const qrBoxId = 'staff-app-qr-' + st.code.replace(/[^a-zA-Z0-9_-]/g, '_');
         const copyBtnId = 'staff-app-copy-' + st.code.replace(/[^a-zA-Z0-9_-]/g, '_');
-        const cardTitle = '📱【' + st.name + '】點名 App';
+        const cardTitle = '📍【' + st.name + '】個別區域點名 App';
         const dlFilename = '工作人員App_' + st.name + '_安裝QRCode.png';
 
         const card = document.createElement('div');
         card.className = 'app-install-card';
         card.innerHTML =
-          '<span class="pass-tag" style="margin-bottom:0;">iPhone / Android 通用 PWA App</span>' +
+          '<span class="pass-tag" style="margin-bottom:0;">選用・個別區域（含地點核對提醒）</span>' +
           '<h3>' + escapeHtml(cardTitle) + '</h3>' +
+          '<div class="muted" style="font-size:0.8rem;">若掃到非此地點報名者，會先跳出提醒確認</div>' +
           '<div class="qr-box" id="' + qrBoxId + '"></div>' +
           '<div class="app-url-box">' + escapeHtml(appUrl) + '</div>' +
-          '<button id="' + copyBtnId + '" class="btn btn-blue btn-sm" style="width:100%;" onclick="copyStaffAppUrl(\'' + escapeAttr(appUrl) + '\', \'' + copyBtnId + '\')">📋 複製安裝連結（傳給工作人員）</button>' +
+          '<button id="' + copyBtnId + '" class="btn btn-blue btn-sm" style="width:100%;" onclick="copyStaffAppUrl(\'' + escapeAttr(appUrl) + '\', \'' + copyBtnId + '\')">📋 複製此區專屬連結</button>' +
           '<button class="btn btn-outline btn-sm" style="width:100%;" onclick="downloadStaffAppQR(\'' + qrBoxId + '\', \'' + escapeAttr(st.name) + '\', \'' + escapeAttr(dlFilename) + '\')">⬇️ 下載 App 安裝 QR 圖卡</button>';
         grid.appendChild(card);
 
@@ -3565,9 +3749,7 @@
       const safeOrg = escapeXml(organizer.indexOf('主辦') === 0 ? organizer : ('主辦單位：' + organizer));
       const safePerson = escapeXml(person.empId + '  ' + person.empName);
       const safeDep = person.departureName ? escapeXml('出發地點：' + person.departureName) : '';
-      const cardHint = (activeSystemMode === 'checkin')
-        ? '請出示本通行證供工作人員掃描報到'
-        : '上遊覽車／現場報到請出示此 QR Code';
+      const cardHint = '請出示本通行證供工作人員掃描報到';
 
       return '<w:tc>' +
         '<w:tcPr>' +
