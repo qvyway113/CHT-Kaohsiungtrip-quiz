@@ -4638,6 +4638,19 @@
       box.textContent = '✅ 已複製 ' + targets.length + ' 筆收件人 Email，請直接開啟公司 Outlook 貼到「密件副本 (BCC)」欄位即可群發！';
     }
 
+    function encodeUtf16LeWithBom(str) {
+      const s = String(str || '');
+      const buf = new Uint8Array(2 + s.length * 2);
+      buf[0] = 0xFF;
+      buf[1] = 0xFE;
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        buf[2 + i * 2] = code & 0xFF;
+        buf[2 + i * 2 + 1] = (code >> 8) & 0xFF;
+      }
+      return buf;
+    }
+
     function buildOutlookAutoSendVbs(eventTitle, organizer, customReminderText) {
       const safeTitle = String(eventTitle || '活動報到通知').replace(/"/g, '""');
       const safeOrg = String(organizer || '').replace(/"/g, '""');
@@ -4764,7 +4777,7 @@
         }
 
         zip.file('recipients.csv', '\uFEFF' + csvLines.join('\r\n'));
-        zip.file('一鍵用本機Outlook全自動寄出.vbs', '\uFEFF' + buildOutlookAutoSendVbs(eventTitle, organizer, customReminder));
+        zip.file('一鍵用本機Outlook全自動寄出.vbs', encodeUtf16LeWithBom(buildOutlookAutoSendVbs(eventTitle, organizer, customReminder)));
 
         const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
         const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
