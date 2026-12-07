@@ -3460,6 +3460,228 @@
       processEmployeeBoarding(empId, '', '', '手動輸入補登', false, false);
     }
 
+    /* ==================== 產生完整 QR 通行證 PNG ＋ 本機 Outlook (.eml 內嵌圖檔) ＋ 手機信箱原生分享 ==================== */
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(String(str || ''));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function encodeMimeHeader(str) {
+      return '=?UTF-8?B?' + utf8ToBase64(str) + '?=';
+    }
+
+    function wrapBase64Lines(b64) {
+      return String(b64 || '').replace(/.{1,76}/g, '$&\r\n').replace(/\r\n$/, '');
+    }
+
+    async function buildPersonalPassCardPng(person, eventTitle) {
+      const qrText = buildPersonalPassPayload(person.empId, person.departureCode);
+      const qrB64 = await generateQrPngBase64(qrText, 300);
+
+      const img = await new Promise(function (resolve, reject) {
+        const i = new Image();
+        i.onload = function () { resolve(i); };
+        i.onerror = function () { reject(new Error('QR 圖片載入失敗')); };
+        i.src = 'data:image/png;base64,' + qrB64;
+      });
+
+      const out = document.createElement('canvas');
+      out.width = 420;
+      out.height = 540;
+      const ctx = out.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(0, 0, out.width, 76);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(eventTitle || '活動報到通行證').slice(0, 18), out.width / 2, 46);
+
+      ctx.drawImage(img, 60, 96, 300, 300);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 28px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText(person.empId + '  ' + (person.empName || ''), out.width / 2, 436);
+
+      if (person.departureName) {
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText('出發地點：' + person.departureName, out.width / 2, 470);
+      }
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 16px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.fillText('抵達集合地點請出示此 QR Code 掃描報到', out.width / 2, 504);
+
+      const dataUrl = out.toDataURL('image/png');
+      const base64 = dataUrl.split(',')[1];
+      const blob = await new Promise(function (resolve) { out.toBlob(resolve, 'image/png'); });
+      const safeName = String(person.empName || '').replace(/[\\/:*?"<>|]/g, '_');
+      const filename = '報到QRCode_' + person.empId + '_' + safeName + '.png';
+      return { blob: blob, base64: base64, filename: filename };
+    }
+
+    function buildEmlWithEmbeddedPng(toEmail, subject, htmlBody, pngBase64, pngFilename) {
+      const bMixed = '----=_Mixed_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const bRel = '----=_Related_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const encFilename = encodeMimeHeader(pngFilename);
+      const wrappedPng = wrapBase64Lines(pngBase64);
+
+      const lines = [
+        'To: ' + (toEmail || ''),
+        'Subject: ' + encodeMimeHeader(subject),
+        'X-Unsent: 1',
+        'MIME-Version: 1.0',
+        'Content-Type: multipart/mixed; boundary="' + bMixed + '"',
+        '',
+        '--' + bMixed,
+        'Content-Type: multipart/related; boundary="' + bRel + '"',
+        '',
+        '--' + bRel,
+        'Content-Type: text/html; charset="UTF-8"',
+        'Content-Transfer-Encoding: base64',
+        '',
+        wrapBase64Lines(utf8ToBase64(htmlBody)),
+        '',
+        '--' + bRel,
+        'Content-Type: image/png; name="' + encFilename + '"',
+        'Content-Transfer-Encoding: base64',
+        'Content-ID: <personalQrCard>',
+        'Content-Disposition: inline; filename="' + encFilename + '"',
+        '',
+        wrappedPng,
+        '',
+        '--' + bRel + '--',
+        '',
+        '--' + bMixed,
+        'Content-Type: image/png; name="' + encFilename + '"',
+        'Content-Transfer-Encoding: base64',
+        'Content-Disposition: attachment; filename="' + encFilename + '"',
+        '',
+        wrappedPng,
+        '',
+        '--' + bMixed + '--',
+        ''
+      ];
+      return new Blob([lines.join('\r\n')], { type: 'message/rfc822;charset=utf-8' });
+    }
+
+    function buildEmlWithAttachment(toEmail, subject, htmlBody, attachBase64, attachFilename, attachMime) {
+      const bMixed = '----=_Mixed_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      const encFilename = encodeMimeHeader(attachFilename);
+      const lines = [
+        'To: ' + (toEmail || ''),
+        'Subject: ' + encodeMimeHeader(subject),
+        'X-Unsent: 1',
+        'MIME-Version: 1.0',
+        'Content-Type: multipart/mixed; boundary="' + bMixed + '"',
+        '',
+        '--' + bMixed,
+        'Content-Type: text/html; charset="UTF-8"',
+        'Content-Transfer-Encoding: base64',
+        '',
+        wrapBase64Lines(utf8ToBase64(htmlBody)),
+        '',
+        '--' + bMixed,
+        'Content-Type: ' + attachMime + '; name="' + encFilename + '"',
+        'Content-Transfer-Encoding: base64',
+        'Content-Disposition: attachment; filename="' + encFilename + '"',
+        '',
+        wrapBase64Lines(attachBase64),
+        '',
+        '--' + bMixed + '--',
+        ''
+      ];
+      return new Blob([lines.join('\r\n')], { type: 'message/rfc822;charset=utf-8' });
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+
+    async function sendPersonalQrImageViaLocalMail(empId, preferMode) {
+      const box = document.getElementById('rcResendResultBox');
+      let person = null;
+      for (let i = 0; i < rcPassengers.length; i++) {
+        if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
+      }
+      if (!person) {
+        alert('查無工號「' + empId + '」的報名資料，請先點「立即同步」。');
+        return;
+      }
+
+      const eventTitle = document.getElementById('headerTitle').textContent || '活動報到通知';
+      const org = document.getElementById('headerOrganizer').textContent || '';
+      const depText = person.departureName || '依活動公告';
+      const subject = '【' + eventTitle + '】您的個人專屬報到 QR Code 通行證';
+
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = '<div class="alert alert-warning" style="margin:0;">⏳ 正在產生 ' + escapeHtml(person.empId + ' ' + person.empName) + ' 的專屬 QR Code 圖檔...</div>';
+      }
+
+      try {
+        const card = await buildPersonalPassCardPng(person, eventTitle);
+        const env = detectPlatformEnv();
+        const isMobile = env.isIOS || env.isAndroid;
+
+        // 手機端（或明確選用手機信箱）：呼叫原生分享面板直接把 PNG 圖檔交給工作人員自己的郵件 App（Outlook / Mail）
+        if ((preferMode === 'mobile' || (preferMode !== 'outlook' && isMobile)) && navigator.share && navigator.canShare) {
+          const pngFile = new File([card.blob], card.filename, { type: 'image/png' });
+          if (navigator.canShare({ files: [pngFile] })) {
+            const shareText = '收件人：' + (person.email || '') + '\n' +
+              person.empName + '（' + person.empId + '）您好，附件為您的個人專屬報到 QR Code 圖檔（出發地點：' + depText + '），抵達現場直接出示此圖即可掃描報到！';
+            if (box) {
+              box.innerHTML = '<div class="alert alert-success" style="margin:0;">✅ 已備妥專屬 QR Code 圖檔！請在手機分享選單選擇您的郵件 App（Outlook／Mail）即可用您本人信箱直接寄出圖檔給 ' + escapeHtml(person.email || person.empName) + '。</div>';
+            }
+            try {
+              await navigator.share({ files: [pngFile], title: subject, text: shareText });
+            } catch (e) {}
+            return;
+          }
+        }
+
+        // 電腦端 Outlook（產生內嵌 QR Code 圖片＋附件 PNG 的 .eml 草稿，雙擊直接以本人 Outlook 開啟寄出）
+        const htmlBody =
+          '<div style="font-family:Microsoft JhengHei,sans-serif; line-height:1.7; color:#1e293b; max-width:520px;">' +
+            '<h2 style="color:#0f766e; margin-bottom:4px;">🎫 ' + escapeHtml(eventTitle) + ' — 個人專屬報到 QR Code</h2>' +
+            (org ? ('<p style="color:#64748b; margin-top:0;">' + escapeHtml(org) + '</p>') : '') +
+            '<p><strong>' + escapeHtml(person.empName) + '（' + escapeHtml(person.empId) + '）</strong> 您好，您的出發集合地點為：<strong style="color:#0284c7;">' + escapeHtml(depText) + '</strong>。</p>' +
+            '<p>以下為您的<strong>個人專屬報到 QR Code 圖檔</strong>，免點連結、免下載，抵達現場直接出示此圖即可供工作人員掃描報到：</p>' +
+            '<div style="margin:12px 0;"><img src="cid:personalQrCard" width="320" style="border:2px solid #cbd5e1; border-radius:12px; display:block;"></div>' +
+          '</div>';
+
+        const emlBlob = buildEmlWithEmbeddedPng(person.email || '', subject, htmlBody, card.base64, card.filename);
+        const emlFilename = 'Outlook寄送_' + person.empId + '_' + String(person.empName || '').replace(/[\\/:*?"<>|]/g, '_') + '.eml';
+        triggerBlobDownload(emlBlob, emlFilename);
+
+        if (box) {
+          box.innerHTML =
+            '<div class="alert alert-success" style="margin:0;">✅ 已產生含 QR Code 圖檔的 Outlook 郵件草稿：<strong>' + escapeHtml(emlFilename) + '</strong><br>' +
+            '👉 請點開此 <code>.eml</code> 檔，系統會自動用您的 <strong>Outlook（本人信箱）</strong>開啟且圖片已貼好在內文與附件，直接按「傳送」即可寄出！</div>';
+        }
+      } catch (err) {
+        if (box) {
+          box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ 產生 QR 圖檔失敗：' + escapeHtml(err.message) + '</div>';
+        } else {
+          alert('產生 QR 圖檔失敗：' + err.message);
+        }
+      }
+    }
+
     async function handleDirectCloudResendPass(explicitEmpId) {
       const input = document.getElementById('rcResendEmpInput');
       const box = document.getElementById('rcResendResultBox');
@@ -3536,9 +3758,10 @@
         '</div>' +
         '<div class="muted" style="margin-bottom:10px;">Email：' + escapeHtml(person.email || '未填寫') + '｜手機：' + escapeHtml(person.phone || '未填寫') + '</div>' +
         '<div style="display:flex; flex-direction:column; gap:8px;">' +
-          '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">☁️ 系統直接補寄 QR Code 圖片到 Email</button>' +
-          '<a class="btn btn-primary btn-sm" style="width:100%; text-decoration:none;" href="' + mailHref + '">📧 開啟公司信箱 (Outlook) 補寄連結</a>' +
-          '<a class="btn btn-blue btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">📱 開啟手機簡訊補寄連結</a>' +
+          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'outlook\')">💻 電腦 Outlook 寄送 QR 圖檔（本人信箱 .eml）</button>' +
+          '<button class="btn btn-blue btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">📱 手機信箱分享寄送 QR 圖檔（工作人員本人信箱）</button>' +
+          '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">☁️ 雲端直接補寄 QR 圖檔（免開信箱）</button>' +
+          '<a class="btn btn-ghost btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">💬 開啟手機簡訊補寄連結</a>' +
         '</div>';
     }
 
@@ -4477,23 +4700,28 @@
           }
         }
 
-        // 電腦端（或未支援檔案分享之瀏覽器）：自動下載 Word 檔並開啟本機預設信箱 (Outlook)，使用您自己的信箱當寄件者
-        const url = URL.createObjectURL(result.blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = result.filename;
-        link.click();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-
-        const mailtoUrl = 'mailto:' + encodeURIComponent(toEmail) +
-          '?subject=' + encodeURIComponent(subject) +
-          '&body=' + encodeURIComponent(body);
-        window.location.href = mailtoUrl;
+        // 電腦端：直接產出「已夾帶 Word 附件」的 Outlook .eml 草稿檔（點兩下直接用本人 Outlook 開啟傳送，免手動拖拉附件）
+        const htmlBody =
+          '<div style="font-family:Microsoft JhengHei,sans-serif; line-height:1.7; color:#1e293b;">' +
+            '<p>您好：</p>' +
+            '<p>附件為「<strong>' + escapeHtml(result.eventTitle) + '</strong>」已報名同仁的專屬報到 QR Code Word 檔（共 ' + result.count + ' 人，單張 14cm × 10cm）。</p>' +
+            (result.organizer ? ('<p style="color:#64748b;">主辦單位：' + escapeHtml(result.organizer) + '</p>') : '') +
+          '</div>';
+        const emlBlob = buildEmlWithAttachment(
+          toEmail,
+          subject,
+          htmlBody,
+          result.base64,
+          result.filename,
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        );
+        const emlName = 'Outlook寄送_' + result.filename.replace(/\.docx$/i, '') + '.eml';
+        triggerBlobDownload(emlBlob, emlName);
 
         btnEmail.disabled = false;
         btnDown.disabled = false;
         msgBox.className = 'alert alert-success';
-        msgBox.innerHTML = '✅ 已下載【<strong>' + escapeHtml(result.filename) + '</strong>】並開啟您的本機信箱（Outlook）！<br>寄件者將為您本人的信箱，請將剛下載的 Word 檔拖曳加入附件後按傳送即可。';
+        msgBox.innerHTML = '✅ 已產生含 Word 附件的 Outlook 草稿檔【<strong>' + escapeHtml(emlName) + '</strong>】！<br>👉 點開此 <code>.eml</code> 檔會直接以您的 <strong>Outlook（本人信箱）</strong>開啟且 Word 已夾帶完成，直接按「傳送」即可。';
       } catch (err) {
         btnEmail.disabled = false;
         btnDown.disabled = false;
