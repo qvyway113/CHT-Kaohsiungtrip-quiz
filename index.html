@@ -648,6 +648,50 @@
     .text-center { text-align: center; }
     .muted { color: var(--muted); font-size: 0.86rem; }
 
+    /* 掃描成功確認彈窗 */
+    .scan-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .scan-modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 28px 22px 22px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      border: 3px solid #16a34a;
+      animation: pop 0.25s ease;
+    }
+    .scan-modal-card.dup { border-color: #0284c7; }
+    .scan-modal-icon { font-size: 4rem; line-height: 1; margin-bottom: 10px; }
+    .scan-modal-title { font-size: 1.55rem; font-weight: 900; color: #166534; margin: 0 0 10px; }
+    .scan-modal-card.dup .scan-modal-title { color: #0369a1; }
+    .scan-modal-detail {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin: 12px 0 18px;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: #0f172a;
+    }
+    .scan-modal-detail .emp-big {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #0f766e;
+      margin-bottom: 4px;
+    }
+
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
     @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -691,62 +735,62 @@
       <div id="registerFormCard" class="card">
         <h2 class="card-title" id="regFormTitle">📝 線上報名＆領取報到 QR Code</h2>
         <div class="alert alert-info" style="margin-top:0;" id="regFormHint">
-          ⚠️ 請使用<strong>手機原生相機</strong>掃碼（勿開無痕／私密模式）。報名後將立即產生您的<strong>專屬個人 QR Code</strong>，抵達集合地點或上車時請出示給主辦單位掃描確認！
+          請使用<strong>一般瀏覽器</strong>開啟（勿開無痕模式），送出後立即產生個人報到 QR Code。
         </div>
 
         <div class="form-group">
           <label for="regName">員工姓名</label>
-          <input id="regName" class="form-control" type="text" placeholder="例如：王小明" autocomplete="name">
+          <input id="regName" class="form-control" type="text" placeholder="輸入姓名（如：王小明）" autocomplete="name">
         </div>
         <div class="form-group">
           <label for="regEmpId">員工編號</label>
-          <input id="regEmpId" class="form-control" type="text" placeholder="例如：E001" autocomplete="off">
+          <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：E001）" autocomplete="off">
         </div>
 
         <!-- 多出發地點時自動顯示此選單 -->
         <div id="regDepartureGroup" class="form-group hidden">
-          <label for="regDepartureSelect">📍 請選擇您的出發集合地點</label>
+          <label for="regDepartureSelect">📍 出發集合地點</label>
           <select id="regDepartureSelect" class="form-control"></select>
         </div>
 
         <div id="regError" class="alert alert-danger hidden"></div>
 
         <button id="btnRegister" class="btn btn-primary" onclick="handleRegister()">
-          🚀 完成報名並產生我的專屬 QR Code
+          🚀 送出報名並產生 QR Code
         </button>
       </div>
 
       <div id="registerDoneCard" class="card hidden">
         <div class="celebrate-box">
-          <h2 style="margin:0 0 4px; color:var(--primary-dark);" id="passCardHeading">🎫 我的專屬活動報到通行證</h2>
-          <p class="muted" style="margin:0 0 8px;" id="passCardSub">抵達集合地點或上遊覽車時，請出示此 QR Code 給主辦單位掃描點名</p>
+          <h2 style="margin:0 0 4px; color:var(--primary-dark);" id="passCardHeading">🎫 專屬報到通行證</h2>
+          <p class="muted" style="margin:0 0 8px;" id="passCardSub">抵達現場請出示此碼給工作人員掃描</p>
 
           <!-- 個人專屬 QR Code 通行證區塊 -->
           <div class="pass-card">
-            <div class="pass-tag">已綁定此手機・免重複報名</div>
+            <div class="pass-tag">已綁定本機・免重複報名</div>
             <div id="passLiveClock" class="pass-clock">現在時間：--:--:--</div>
             <div id="personalQrBox" class="pass-qr-wrap"></div>
             <div id="passHolderText" class="pass-holder">E001 王小明</div>
-            <div id="passDepBadge" class="pass-dep-badge hidden">出發集合地：A地點</div>
-            <div id="passBusStatus" class="pass-bus-status">報到狀態：尚未掃碼報到</div>
+            <div id="passDepBadge" class="pass-dep-badge hidden">出發地點：A地點</div>
+            <div id="passBusStatus" class="pass-bus-status">報到狀態：尚未報到</div>
             <button class="btn btn-outline btn-sm" style="width:100%; margin-top:6px;" onclick="downloadPersonalPass()">
-              ⬇️ 儲存專屬 QR Code 圖片到手機（離線可用）
+              ⬇️ 儲存 QR Code 圖片（離線可用）
             </button>
           </div>
 
-          <p id="welcomeMsg" style="font-size:0.98rem; line-height:1.5; margin:0 0 14px;"></p>
+          <p id="welcomeMsg" style="font-size:0.96rem; line-height:1.5; margin:0 0 14px;"></p>
 
           <button id="btnGoRaffleFromReg" class="btn btn-accent hidden" style="margin-bottom:10px;" onclick="switchView('raffle')">
-            🎡 全部通關！立即前往幸運輪盤抽獎
+            🎡 已全通關！前往幸運抽獎
           </button>
           <button id="btnGoLeaderboardFromReg" class="btn btn-primary" onclick="switchView('leaderboard')">
-            🏆 查看目前闖關排行榜
+            🏆 查看即時排行榜
           </button>
           <button id="btnChangeDeparture" class="btn btn-ghost mt-10 hidden" onclick="handleChangeMyDeparture()">
-            📍 更改我的出發集合地點
+            📍 更改出發地點
           </button>
           <button class="btn btn-ghost mt-10" onclick="logoutUser()">
-            🔄 切換其他員工帳號
+            🔄 切換其他同仁
           </button>
         </div>
       </div>
@@ -939,7 +983,7 @@
         </div>
 
         <div class="toolbar" style="margin-bottom:8px;">
-          <h2 class="card-title" style="margin:0;" id="rcDashboardTitle">🚌 多地點分流報到＆乘車點名儀表板</h2>
+          <h2 class="card-title" style="margin:0;" id="rcDashboardTitle">📋 現場 QR Code 報到點名台</h2>
           <button class="btn btn-ghost btn-sm" onclick="switchView('admin')">⚙️ 主控台</button>
         </div>
 
@@ -951,14 +995,14 @@
 
         <!-- 多支手機協同識別標籤 -->
         <div class="device-tag-bar">
-          <strong style="white-space:nowrap;">📱 本機名稱：</strong>
-          <input id="scannerDeviceLabel" type="text" placeholder="例如：A地點-點名員1" onchange="saveScannerDeviceLabel()">
-          <span class="muted" style="white-space:nowrap;">多機即時同步</span>
+          <strong style="white-space:nowrap;">📱 點名機台：</strong>
+          <input id="scannerDeviceLabel" type="text" placeholder="例如：1號報到台 / A車領隊" onchange="saveScannerDeviceLabel()">
+          <span class="muted" style="white-space:nowrap;">☁️ 雲端同步</span>
         </div>
 
         <!-- 選擇本機負責的地點／行程站點 -->
         <div class="form-group" style="margin-bottom:8px;">
-          <label for="rcStopSelect">📍 本機目前負責的點名地點／站點</label>
+          <label for="rcStopSelect">📍 目前點名地點／站別</label>
           <div style="display:flex; gap:8px;">
             <select id="rcStopSelect" class="form-control" style="flex:1;" onchange="onSelectStopChange()"></select>
             <button class="btn btn-outline btn-sm" onclick="toggleStopManager()">✏️ 管理地點</button>
@@ -967,7 +1011,7 @@
 
         <!-- 沿途行程站點時，可選擇要點名「特定出發車隊」或「全體人員」 -->
         <div id="rcCohortFilterGroup" class="form-group hidden" style="margin-bottom:8px;">
-          <label for="rcCohortFilterSelect">🚌 名單篩選範圍（沿途景點可選分車隊或全體點名）</label>
+          <label for="rcCohortFilterSelect">🚌 點名名單範圍（可選單一車隊或全體）</label>
           <select id="rcCohortFilterSelect" class="form-control" onchange="renderRollcallBoard()"></select>
         </div>
 
@@ -988,25 +1032,25 @@
         <!-- 兩大核心按鈕：【本組全員下車/重置】與【掃碼報到/上車點名】 -->
         <div class="rollcall-actions">
           <button id="btnAllDropOff" class="btn btn-danger" onclick="handleAllDropOff()">
-            🚪 本組全員下車（重置未上車）
+            🔄 開啟新一輪簽到（重置未報到）
           </button>
           <button id="btnToggleScanner" class="btn btn-success" onclick="toggleRollcallScanner()">
-            📷 掃描員工 QR Code 點名
+            📷 開啟鏡頭掃碼報到
           </button>
         </div>
 
         <!-- 連續掃碼相機區 -->
         <div id="scannerContainer" class="scanner-box hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:0.95rem;">📷 請將員工專屬 QR Code 對準鏡頭（多機可同時掃描）</strong>
+            <strong style="font-size:0.95rem;">📷 請將同仁 QR Code 通行證對準掃描框</strong>
             <button class="btn btn-danger btn-sm" onclick="stopRollcallScanner()">⏹️ 結束掃描</button>
           </div>
           <div id="qrReader"></div>
-          <div id="scanFlashBox" class="scan-flash scan-flash-dup">等待掃描員工通行證中...</div>
+          <div id="scanFlashBox" class="scan-flash scan-flash-dup">準備就緒，請掃描同仁 QR Code...</div>
 
           <div style="display:flex; gap:8px; margin-top:10px;">
-            <input id="manualEmpInput" class="form-control" style="padding:10px; font-size:0.95rem;" type="text" placeholder="或直接輸入工號補登（如 E001）">
-            <button class="btn btn-accent btn-sm" onclick="handleManualBoardByInput()">確認報到</button>
+            <input id="manualEmpInput" class="form-control" style="padding:10px; font-size:0.95rem;" type="text" placeholder="手動輸入工號補登（如 E001）">
+            <button class="btn btn-accent btn-sm" onclick="handleManualBoardByInput()">手動補登</button>
           </div>
         </div>
 
@@ -1025,22 +1069,22 @@
         <div class="kpi-grid">
           <div class="kpi-box kpi-total">
             <div class="num" id="kpiTotal">0</div>
-            <div class="lbl" id="kpiTotalLbl">本點應到人數</div>
+            <div class="lbl" id="kpiTotalLbl">應到總人數</div>
           </div>
           <div class="kpi-box kpi-boarded">
             <div class="num" id="kpiBoarded">0</div>
-            <div class="lbl" id="kpiBoardedLbl">✅ 已確認上車</div>
+            <div class="lbl" id="kpiBoardedLbl">✅ 已完成報到</div>
           </div>
           <div class="kpi-box kpi-missing">
             <div class="num" id="kpiMissing">0</div>
-            <div class="lbl" id="kpiMissingLbl">⚠️ 尚未上車</div>
+            <div class="lbl" id="kpiMissingLbl">⚠️ 尚未報到</div>
           </div>
         </div>
 
         <!-- 尚未報到／未上車警示名單 -->
         <div style="margin-top:14px;">
           <div style="font-weight:900; color:#991b1b; font-size:1.05rem; margin-bottom:6px;" id="missingListTitle">
-            🚨 尚未報到／未上車名單（點擊按鈕可手動補點名）
+            🚨 尚未報到名單（點按鈕可手動補登）
           </div>
           <div id="missingListBox" class="passenger-list"></div>
         </div>
@@ -1048,7 +1092,7 @@
         <!-- 已確認報到／已上車名單 -->
         <div style="margin-top:18px;">
           <div style="font-weight:900; color:#166534; font-size:1.05rem; margin-bottom:6px;" id="boardedListTitle">
-            ✅ 已確認報到／已上車名單
+            ✅ 已完成報到名單
           </div>
           <div id="boardedListBox" class="passenger-list"></div>
         </div>
@@ -1133,9 +1177,9 @@
 
       <!-- 主控台第四區塊：匯出全體報名者 QR Code Word 檔並寄送 Email -->
       <div class="card">
-        <h2 class="card-title">📄 匯出報名者 QR Code（Word 檔）＆ 寄送 Email</h2>
+        <h2 class="card-title">🪪 匯出報名者專屬通行證（Word 裁切版）＆ Email 寄送</h2>
         <p class="muted" style="margin-top:0;">
-          自動將報名同仁的專屬通行證 QR Code 排版成 <strong>長 14 公分 × 底（寬）10 公分</strong> 的標準裁剪卡片（A4 每頁 4 張、附虛線裁切框），生成 Word（<code>.docx</code>）檔並寄送至指定信箱。
+          一鍵將已報名同仁的專屬 QR Code 排版為 <strong>長 14 cm × 寬 10 cm</strong> 識別證規格（A4 直式每頁 4 張，附虛線裁切線），可直接下載或寄送至指定信箱列印。
         </p>
 
         <div class="alert alert-info" style="margin-top:0;" id="exportRegSummary">
@@ -1143,7 +1187,7 @@
         </div>
 
         <div class="form-group">
-          <label for="exportFilterDeparture">篩選要匯出的出發地點</label>
+          <label for="exportFilterDeparture">匯出名單範圍</label>
           <select id="exportFilterDeparture" class="form-control" onchange="updateExportFilterPreview()">
             <option value="ALL">全部出發地點（全體報名者）</option>
           </select>
@@ -1151,17 +1195,17 @@
 
         <div class="form-group">
           <label for="exportEmailInput">收件人 Email 位址</label>
-          <input id="exportEmailInput" class="form-control" type="email" placeholder="請輸入要接收 Word 檔的 Email（例如：admin@cht.com.tw）">
+          <input id="exportEmailInput" class="form-control" type="email" placeholder="輸入收件人 Email（例如：name@cht.com.tw）">
         </div>
 
         <div id="exportDocxMsg" class="alert hidden"></div>
 
         <div class="rollcall-actions" style="margin-bottom:0;">
           <button id="btnEmailDocx" class="btn btn-primary" onclick="handleExportAndEmailDocx()">
-            📧 產生 Word 檔並寄送 Email
+            📧 產生 Word 檔並寄出
           </button>
           <button id="btnDownloadDocx" class="btn btn-outline" onclick="handleDownloadDocxOnly()">
-            ⬇️ 直接下載 Word 檔 (.docx)
+            ⬇️ 下載 Word 檔 (.docx)
           </button>
         </div>
       </div>
@@ -1183,6 +1227,18 @@
 
         <div id="qrGrid" class="qr-grid"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- 鏡頭掃描報到成功確認視窗（按確定後才繼續掃描下一位） -->
+  <div id="scanConfirmModal" class="scan-modal-overlay hidden">
+    <div id="scanConfirmCard" class="scan-modal-card">
+      <div id="scanModalIcon" class="scan-modal-icon">✅</div>
+      <h3 id="scanModalTitle" class="scan-modal-title">報到成功！</h3>
+      <div id="scanModalDetail" class="scan-modal-detail"></div>
+      <button id="btnScanModalOk" class="btn btn-success" onclick="closeScanConfirmModal()">
+        確定（掃描下一位）
+      </button>
     </div>
   </div>
 
@@ -1238,6 +1294,7 @@
     let rcPassengers = [];
     let html5QrScanner = null;
     let isScannerRunning = false;
+    let isScanModalOpen = false;
     let lastScannedCode = '';
     let lastScannedAt = 0;
     let pendingBoardQueue = [];
@@ -1476,17 +1533,34 @@
       const passSub = document.getElementById('passCardSub');
       if (passSub) {
         passSub.textContent = isCheckinOnly
-          ? '抵達集合地點時，請出示此 QR Code 給主辦單位掃描報到'
-          : '抵達集合地點或上遊覽車時，請出示此 QR Code 給主辦單位掃描點名';
+          ? '抵達現場請出示此碼給工作人員掃描'
+          : '集合或上車請出示此碼給工作人員掃描';
       }
 
       const rcTitle = document.getElementById('rcDashboardTitle');
       const btnDrop = document.getElementById('btnAllDropOff');
       const btnScan = document.getElementById('btnToggleScanner');
-      if (rcTitle) rcTitle.textContent = isCheckinOnly ? '📋 多地點 QR Code 掃碼報到儀表板' : '🚌 多地點分流報到＆乘車點名儀表板';
-      if (btnDrop) btnDrop.textContent = isCheckinOnly ? '🔄 重置本組為「未報到」' : '🚪 本組全員下車（重置未上車）';
+      const kpiBoardedLbl = document.getElementById('kpiBoardedLbl');
+      const kpiMissingLbl = document.getElementById('kpiMissingLbl');
+      const missingTitle = document.getElementById('missingListTitle');
+      const boardedTitle = document.getElementById('boardedListTitle');
+
+      if (rcTitle) rcTitle.textContent = isCheckinOnly ? '📋 現場 QR Code 報到點名台' : '🚌 乘車＆現場點名儀表板';
+      if (btnDrop) btnDrop.textContent = isCheckinOnly ? '🔄 開啟新一輪簽到（重置未報到）' : '🚪 本站全員下車（重置未上車）';
       if (btnScan && !isScannerRunning) {
-        btnScan.textContent = isCheckinOnly ? '📷 開始掃碼確認報到' : '📷 上車／現場點名（開始掃描）';
+        btnScan.textContent = isCheckinOnly ? '📷 開啟鏡頭掃碼報到' : '📷 開啟鏡頭上車點名';
+      }
+      if (kpiBoardedLbl) kpiBoardedLbl.textContent = isCheckinOnly ? '✅ 已完成報到' : '✅ 已確認上車';
+      if (kpiMissingLbl) kpiMissingLbl.textContent = isCheckinOnly ? '⚠️ 尚未報到' : '⚠️ 尚未上車';
+      if (missingTitle) {
+        missingTitle.textContent = isCheckinOnly
+          ? '🚨 尚未報到名單（點按鈕可手動補登）'
+          : '🚨 尚未上車名單（點按鈕可手動補點）';
+      }
+      if (boardedTitle) {
+        boardedTitle.textContent = isCheckinOnly
+          ? '✅ 已完成報到名單'
+          : '✅ 已確認上車名單';
       }
     }
 
@@ -1515,7 +1589,7 @@
         } else if (cachedDepartureStops.length === 1) {
           sel.innerHTML = '<option value="' + escapeHtml(cachedDepartureStops[0].code) + '">' + escapeHtml(cachedDepartureStops[0].name) + '</option>';
         } else {
-          sel.innerHTML = '<option value="">-- 請選擇出發集合地點 --</option>' +
+          sel.innerHTML = '<option value="">-- 請選擇出發地點 --</option>' +
             cachedDepartureStops.map(function (s) {
               return '<option value="' + escapeHtml(s.code) + '">' + escapeHtml(s.name) + '</option>';
             }).join('');
@@ -1720,23 +1794,51 @@
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     }
 
+    /**
+     * 安全產生 QR Code（徹底避開 qrcodejs 中文 UTF-8 長度溢位 code length overflow 錯誤）
+     */
+    function createSafeQRCode(containerEl, text, sizePx) {
+      containerEl.innerHTML = '';
+      const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L];
+      let lastErr = null;
+      for (let i = 0; i < levels.length; i++) {
+        try {
+          containerEl.innerHTML = '';
+          new QRCode(containerEl, {
+            text: String(text || ''),
+            width: sizePx,
+            height: sizePx,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: levels[i]
+          });
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('QR Code 產生失敗');
+    }
+
+    /**
+     * 產生純英數格式的專屬通行證編碼（PASS|工號||出發地代碼）
+     * 不含中文字元，徹底避免 qrcodejs 長度過長錯誤，且相容舊版格式、掃描更快更準
+     */
+    function buildPersonalPassPayload(empId, depCode) {
+      const cleanId = String(empId || '').trim().toUpperCase();
+      const cleanDep = String(depCode || '').trim();
+      return 'PASS|' + cleanId + '||' + cleanDep;
+    }
+
     function renderPersonalPassQR(empId, empName, depCode, depName, busStatusText) {
       const box = document.getElementById('personalQrBox');
-      box.innerHTML = '';
-      const qrPayload = 'PASS|' + empId + '|' + empName + (depCode ? ('|' + depCode) : '');
-      new QRCode(box, {
-        text: qrPayload,
-        width: 210,
-        height: 210,
-        colorDark: '#0f172a',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.H
-      });
+      const qrPayload = buildPersonalPassPayload(empId, depCode);
+      createSafeQRCode(box, qrPayload, 210);
       document.getElementById('passHolderText').textContent = empId + '　' + empName;
 
       const depBadge = document.getElementById('passDepBadge');
       if (depName) {
-        depBadge.textContent = '📍 出發集合地點：' + depName;
+        depBadge.textContent = '📍 出發地點：' + depName;
         depBadge.classList.remove('hidden');
       } else {
         depBadge.classList.add('hidden');
@@ -1796,6 +1898,41 @@
       else if (sourceImg) drawBody(sourceImg);
     }
 
+    function showRegisteredPassUI(res) {
+      const isChecked = (res.busStatus === '已上車');
+      document.getElementById('viewRegister').classList.remove('hidden');
+      updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions, isChecked);
+      document.getElementById('registerFormCard').classList.add('hidden');
+      document.getElementById('registerDoneCard').classList.remove('hidden');
+
+      const displayBusStatus = (activeSystemMode === 'checkin')
+        ? (isChecked ? ('✅ 已完成現場報到（' + (res.lastStopInfo || '') + '）') : '尚未現場掃碼報到')
+        : (res.busStatus ? (res.busStatus + (res.lastStopInfo ? '（' + res.lastStopInfo + '）' : '')) : '尚未掃碼報到');
+
+      try {
+        renderPersonalPassQR(res.empId, res.empName, res.departureCode || '', res.departureName || '', displayBusStatus);
+      } catch (qrErr) {
+        document.getElementById('personalQrBox').innerHTML = '<div class="alert alert-danger">QR Code 顯示異常：' + escapeHtml(qrErr.message) + '</div>';
+      }
+
+      document.getElementById('btnChangeDeparture').classList.toggle('hidden', cachedDepartureStops.length < 2);
+
+      if (activeSystemMode === 'checkin') {
+        document.getElementById('btnGoRaffleFromReg').classList.add('hidden');
+        document.getElementById('btnGoLeaderboardFromReg').classList.add('hidden');
+        document.getElementById('welcomeMsg').innerHTML =
+          '已完成報名！報到時請出示上方 QR Code 掃描即可。';
+      } else {
+        const isAllClear = res.totalQuestions > 0 && res.totalCorrect >= res.totalQuestions;
+        document.getElementById('btnGoRaffleFromReg').classList.toggle('hidden', !isAllClear);
+        document.getElementById('btnGoLeaderboardFromReg').classList.remove('hidden');
+        document.getElementById('welcomeMsg').innerHTML =
+          '闖關進度：<strong>' + res.totalCorrect + ' / ' + res.totalQuestions + '</strong> 題' +
+          (isAllClear ? '<br><strong style="color:#d97706;">🎉 已全數通關，可立即前往抽獎！</strong>' : '（抵達各關卡掃碼即可直接答題）');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     async function initRegisterView() {
       showLoading('正在確認您的報名與專屬通行證...');
       const localUser = getLocalUser();
@@ -1808,7 +1945,6 @@
         applyModeVisibility();
 
         if (res && res.isRegistered) {
-          const isChecked = (res.busStatus === '已上車');
           saveLocalUser({
             empId: res.empId,
             empName: res.empName,
@@ -1817,30 +1953,7 @@
             totalCorrect: res.totalCorrect,
             totalQuestions: res.totalQuestions
           });
-          updateUserBar(res.empName, res.empId, res.totalCorrect, res.totalQuestions, isChecked);
-          document.getElementById('registerFormCard').classList.add('hidden');
-          document.getElementById('registerDoneCard').classList.remove('hidden');
-
-          const displayBusStatus = (activeSystemMode === 'checkin')
-            ? (isChecked ? ('✅ 已完成現場報到（' + (res.lastStopInfo || '') + '）') : '尚未現場掃碼報到')
-            : (res.busStatus ? (res.busStatus + (res.lastStopInfo ? '（' + res.lastStopInfo + '）' : '')) : '尚未掃碼報到');
-          renderPersonalPassQR(res.empId, res.empName, res.departureCode || '', res.departureName || '', displayBusStatus);
-
-          document.getElementById('btnChangeDeparture').classList.toggle('hidden', cachedDepartureStops.length < 2);
-
-          if (activeSystemMode === 'checkin') {
-            document.getElementById('btnGoRaffleFromReg').classList.add('hidden');
-            document.getElementById('btnGoLeaderboardFromReg').classList.add('hidden');
-            document.getElementById('welcomeMsg').innerHTML =
-              '您已完成線上報名，抵達集合地點後請出示上方 QR Code 給工作人員掃描即可完成簽到！';
-          } else {
-            const isAllClear = res.totalQuestions > 0 && res.totalCorrect >= res.totalQuestions;
-            document.getElementById('btnGoRaffleFromReg').classList.toggle('hidden', !isAllClear);
-            document.getElementById('btnGoLeaderboardFromReg').classList.remove('hidden');
-            document.getElementById('welcomeMsg').innerHTML =
-              '闖關進度：<strong>' + res.totalCorrect + ' / ' + res.totalQuestions + '</strong> 題' +
-              (isAllClear ? '<br><strong style="color:#d97706;">🎉 您已全數通關，可以進入抽獎輪盤囉！</strong>' : '<br>景點掃描關卡 QR Code 可直接作答，免再輸入資料！');
-          }
+          showRegisteredPassUI(res);
         } else {
           updateUserBar('', '');
           document.getElementById('registerFormCard').classList.remove('hidden');
@@ -1882,7 +1995,7 @@
           { minJitter: 200, maxJitter: 3500, maxRetries: 3, onStatus: function (msg) { btn.textContent = msg; } }
         );
         btn.disabled = false;
-        btn.textContent = '🚀 完成報名並產生我的專屬 QR Code';
+        btn.textContent = '🚀 送出報名並產生 QR Code';
         if (!res || !res.success) {
           errBox.textContent = (res && res.message) || '報到失敗。';
           errBox.classList.remove('hidden');
@@ -1896,10 +2009,20 @@
           totalCorrect: res.totalCorrect,
           totalQuestions: res.totalQuestions
         });
-        initRegisterView();
+        // 報名成功後立即顯示專屬 QR Code 通行證（免等待二次網路讀取）
+        showRegisteredPassUI({
+          empId: res.empId,
+          empName: res.empName,
+          departureCode: res.departureCode || '',
+          departureName: res.departureName || '',
+          busStatus: '尚未報到',
+          lastStopInfo: '',
+          totalCorrect: res.totalCorrect || 0,
+          totalQuestions: res.totalQuestions || 15
+        });
       } catch (err) {
         btn.disabled = false;
-        btn.textContent = '🚀 完成報名並產生我的專屬 QR Code';
+        btn.textContent = '🚀 送出報名並產生 QR Code';
         errBox.textContent = '連線錯誤：' + err.message;
         errBox.classList.remove('hidden');
       }
@@ -2626,9 +2749,9 @@
       });
 
       let html = '<div class="ov-card all-card">' +
-        '<div class="ov-name">📊 全體總計</div>' +
+        '<div class="ov-name">📊 全體總進度</div>' +
         '<div class="ov-stat">' + arrivedAll + ' / ' + totalAll + ' 人</div>' +
-        '<div class="ov-sub">各出發點合計</div>' +
+        '<div class="ov-sub">全體合計</div>' +
       '</div>';
 
       depStops.forEach(function (ds) {
@@ -2646,7 +2769,7 @@
         html += '<div class="ov-card ' + (isCurrent ? 'active' : '') + '" onclick="quickSwitchStop(\'' + escapeAttr(ds.code) + '\')">' +
           '<div class="ov-name">📍 ' + escapeHtml(ds.name) + '</div>' +
           '<div class="ov-stat">' + groupArrived + ' / ' + groupTotal + ' 人</div>' +
-          '<div class="ov-sub">' + (isCurrent ? '本機負責中' : '點擊切換至此點') + '</div>' +
+          '<div class="ov-sub">' + (isCurrent ? '目前點名中' : '點擊切換至此點') + '</div>' +
         '</div>';
       });
 
@@ -2902,15 +3025,61 @@
       return { empId: txt.toUpperCase(), empName: '', depCode: '' };
     }
 
+    function showScanConfirmModal(isDuplicate, empId, empName, stopName, timeText, extraNote) {
+      isScanModalOpen = true;
+      const modal = document.getElementById('scanConfirmModal');
+      const card = document.getElementById('scanConfirmCard');
+      const icon = document.getElementById('scanModalIcon');
+      const title = document.getElementById('scanModalTitle');
+      const detail = document.getElementById('scanModalDetail');
+      const okBtn = document.getElementById('btnScanModalOk');
+
+      if (isDuplicate) {
+        card.className = 'scan-modal-card dup';
+        icon.textContent = 'ℹ️';
+        title.textContent = '此同仁已報到過';
+        okBtn.className = 'btn btn-blue';
+        detail.innerHTML =
+          '<div class="emp-big">' + escapeHtml(empId) + '　' + escapeHtml(empName) + '</div>' +
+          '<div>地點：<strong>' + escapeHtml(stopName) + '</strong></div>' +
+          '<div class="muted" style="margin-top:4px;">在本站已經完成過報到，無需重複登記。</div>';
+      } else {
+        card.className = 'scan-modal-card';
+        icon.textContent = '✅';
+        title.textContent = '報到成功！';
+        okBtn.className = 'btn btn-success';
+        detail.innerHTML =
+          '<div class="emp-big">' + escapeHtml(empId) + '　' + escapeHtml(empName) + '</div>' +
+          '<div>報到地點：<strong>' + escapeHtml(stopName) + '</strong></div>' +
+          '<div>報到時間：<strong>' + escapeHtml(timeText) + '</strong></div>' +
+          (extraNote ? ('<div style="color:#b45309; font-weight:700; margin-top:6px;">' + escapeHtml(extraNote) + '</div>') : '');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeScanConfirmModal() {
+      const modal = document.getElementById('scanConfirmModal');
+      modal.classList.add('hidden');
+      // 記錄關閉時間，避免手指還沒移開就立刻重掃同一張 QR Code
+      lastScannedAt = Date.now();
+      setTimeout(function () {
+        isScanModalOpen = false;
+      }, 350);
+    }
+
     function onQrCodeScanned(decodedText) {
+      // 確認視窗顯示期間暫停掃描，等待工作人員按「確定」後再掃下一位
+      if (isScanModalOpen) return;
+
       const now = Date.now();
-      if (decodedText === lastScannedCode && (now - lastScannedAt) < 2000) return;
+      if (decodedText === lastScannedCode && (now - lastScannedAt) < 1800) return;
       lastScannedCode = decodedText;
       lastScannedAt = now;
 
       const parsed = parsePassCode(decodedText);
       if (!parsed || !parsed.empId) return;
-      processEmployeeBoarding(parsed.empId, parsed.empName, parsed.depCode, 'QR掃碼報到');
+      processEmployeeBoarding(parsed.empId, parsed.empName, parsed.depCode, 'QR掃碼報到', true);
     }
 
     function handleManualBoardByInput() {
@@ -2921,7 +3090,7 @@
       processEmployeeBoarding(empId, '', '', '手動輸入補登');
     }
 
-    function processEmployeeBoarding(empId, fallbackName, fallbackDepCode, methodLabel) {
+    function processEmployeeBoarding(empId, fallbackName, fallbackDepCode, methodLabel, fromCameraScan) {
       const stop = getSelectedStop();
       const flash = document.getElementById('scanFlashBox');
       const nowTime = new Date().toTimeString().slice(0, 5);
@@ -2958,6 +3127,9 @@
           playScanTone('dup');
           flash.className = 'scan-flash scan-flash-dup';
           flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 在本站已經點過名囉！';
+          if (fromCameraScan) {
+            showScanConfirmModal(true, person.empId, person.empName, stop.name, nowTime, '');
+          }
           return;
         }
 
@@ -2981,7 +3153,10 @@
 
       playScanTone('ok');
       flash.className = 'scan-flash scan-flash-ok';
-      flash.textContent = '✅ ' + person.empId + ' ' + person.empName + ' 確認報到成功！' + transferredNote;
+      flash.textContent = '✅ ' + person.empId + ' ' + person.empName + ' 報到成功！' + transferredNote;
+      if (fromCameraScan) {
+        showScanConfirmModal(false, person.empId, person.empName, stop.name, nowTime, transferredNote);
+      }
 
       renderDepartureOverview();
       renderRollcallBoard();
@@ -3220,14 +3395,7 @@
           '<button class="btn btn-outline btn-sm" style="width:100%;" onclick="downloadStaffAppQR(\'' + qrBoxId + '\', \'' + escapeAttr(st.name) + '\', \'' + escapeAttr(dlFilename) + '\')">⬇️ 下載 App 安裝 QR 圖卡</button>';
         grid.appendChild(card);
 
-        new QRCode(document.getElementById(qrBoxId), {
-          text: appUrl,
-          width: 220,
-          height: 220,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
+        createSafeQRCode(document.getElementById(qrBoxId), appUrl, 220);
       });
     }
 
@@ -3319,7 +3487,7 @@
         ? adminCachedPassengers
         : adminCachedPassengers.filter(function (p) { return p.departureCode === filterCode; });
       const pages = Math.ceil(filtered.length / 4);
-      box.innerHTML = '👥 符合條件人數：<strong>' + filtered.length + ' 人</strong>（預計產生 ' + pages + ' 頁 A4，每張卡片尺寸：長 14cm × 底 10cm）';
+      box.innerHTML = '👥 預計匯出人數：<strong>' + filtered.length + ' 人</strong>（A4 列印共 ' + pages + ' 頁｜單張規格：長 14cm × 寬 10cm）';
     }
 
     function escapeXml(str) {
@@ -3339,14 +3507,13 @@
         holder.style.top = '-9999px';
         document.body.appendChild(holder);
 
-        new QRCode(holder, {
-          text: text,
-          width: sizePx,
-          height: sizePx,
-          colorDark: '#0f172a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.H
-        });
+        try {
+          createSafeQRCode(holder, text, sizePx);
+        } catch (err) {
+          document.body.removeChild(holder);
+          reject(err);
+          return;
+        }
 
         let tries = 0;
         const poll = function () {
@@ -3399,8 +3566,8 @@
       const safePerson = escapeXml(person.empId + '  ' + person.empName);
       const safeDep = person.departureName ? escapeXml('出發地點：' + person.departureName) : '';
       const cardHint = (activeSystemMode === 'checkin')
-        ? '抵達集合地點請出示此 QR Code 掃描報到'
-        : '上車或抵達集合地點請出示此 QR Code 掃描點名';
+        ? '請出示本通行證供工作人員掃描報到'
+        : '上遊覽車／現場報到請出示此 QR Code';
 
       return '<w:tc>' +
         '<w:tcPr>' +
@@ -3472,7 +3639,7 @@
         '</w:p>' +
         '<w:p>' +
           '<w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr>' +
-          '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:color w:val="94A3B8"/><w:sz w:val="14"/></w:rPr><w:t>✂ 沿虛線裁切（高 14cm × 寬 10cm）</w:t></w:r>' +
+          '<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei"/><w:color w:val="94A3B8"/><w:sz w:val="14"/></w:rPr><w:t>✂ 沿虛線裁切（14cm × 10cm）</w:t></w:r>' +
         '</w:p>' +
       '</w:tc>';
     }
@@ -3506,7 +3673,7 @@
       for (let i = 0; i < passengers.length; i++) {
         const p = passengers[i];
         onProgress('🎨 正在產生第 ' + (i + 1) + ' / ' + passengers.length + ' 張專屬 QR Code（' + p.empId + ' ' + p.empName + '）...');
-        const qrText = 'PASS|' + p.empId + '|' + p.empName + (p.departureCode ? ('|' + p.departureCode) : '');
+        const qrText = buildPersonalPassPayload(p.empId, p.departureCode);
         const pngB64 = await generateQrPngBase64(qrText, 220);
         const imgFilename = 'qr_' + (i + 1) + '.png';
         const rId = 'rId' + (i + 1);
@@ -3737,9 +3904,7 @@
           '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="downloadQRWithLabel(\'' + item.id + '\', \'' + escapeAttr(item.title) + '\', \'' + escapeAttr(item.filename) + '\')">⬇️ 下載高解析度圖片</button>';
         grid.appendChild(card);
 
-        new QRCode(document.getElementById(item.id), {
-          text: item.url, width: 240, height: 240, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H
-        });
+        createSafeQRCode(document.getElementById(item.id), item.url, 240);
       });
     }
 
