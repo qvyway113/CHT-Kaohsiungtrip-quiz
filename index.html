@@ -1647,11 +1647,48 @@
     }
 
     /* ==================== 活動主題、主辦單位與系統模式套用 ==================== */
+    function parseDeadlineInfo(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return { valid: false, ts: NaN, displayText: '', inputVal: '' };
+      const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+      const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s](\d{1,2}):(\d{2})/);
+      if (m) {
+        const y = m[1];
+        const mo = String(m[2]).padStart(2, '0');
+        const da = String(m[3]).padStart(2, '0');
+        const hh = String(m[4]).padStart(2, '0');
+        const mm = String(m[5]).padStart(2, '0');
+        const ts = Date.parse(y + '-' + mo + '-' + da + 'T' + hh + ':' + mm + ':00+08:00');
+        const wd = !isNaN(ts) ? ('(' + weekNames[new Date(Number(y), Number(mo) - 1, Number(da)).getDay()] + ')') : '';
+        return {
+          valid: !isNaN(ts),
+          ts: ts,
+          displayText: y + '-' + mo + '-' + da + wd + ' ' + hh + ':' + mm,
+          inputVal: y + '-' + mo + '-' + da + 'T' + hh + ':' + mm
+        };
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const y = d.getFullYear();
+        const mo = pad(d.getMonth() + 1);
+        const da = pad(d.getDate());
+        const hh = pad(d.getHours());
+        const mm = pad(d.getMinutes());
+        const wd = '(' + weekNames[d.getDay()] + ')';
+        return {
+          valid: true,
+          ts: d.getTime(),
+          displayText: y + '-' + mo + '-' + da + wd + ' ' + hh + ':' + mm,
+          inputVal: y + '-' + mo + '-' + da + 'T' + hh + ':' + mm
+        };
+      }
+      return { valid: false, ts: NaN, displayText: s, inputVal: '' };
+    }
+
     function isRegDeadlinePassed() {
-      if (!activeRegDeadline) return false;
-      const iso = activeRegDeadline.length === 16 ? (activeRegDeadline + ':00+08:00') : activeRegDeadline;
-      const ts = Date.parse(iso);
-      return !isNaN(ts) && Date.now() > ts;
+      const info = parseDeadlineInfo(activeRegDeadline);
+      return info.valid && Date.now() > info.ts;
     }
 
     function updateRegisterDeadlineUI() {
@@ -1667,7 +1704,8 @@
         return;
       }
 
-      const displayTime = activeRegDeadline.replace('T', ' ');
+      const info = parseDeadlineInfo(activeRegDeadline);
+      const displayTime = info.displayText || activeRegDeadline;
       if (isRegDeadlinePassed()) {
         banner.className = 'alert alert-danger';
         banner.innerHTML = '⛔ <strong>報名已截止</strong>（截止時間：' + escapeHtml(displayTime) + '）<br>目前已無法新增報名；若您已完成報名欲放棄參加，請由下方輸入工號查詢後點選「放棄報名」。';
@@ -1676,7 +1714,7 @@
         closedBox.classList.remove('hidden');
       } else {
         banner.className = 'alert alert-warning';
-        banner.innerHTML = '⏰ <strong>報名截止時間：' + escapeHtml(displayTime) + '</strong>（截止前可隨時報名或放棄重報）';
+        banner.innerHTML = '⏰ <strong>報名截止時間：' + escapeHtml(displayTime) + ' 前報名</strong>（截止前可隨時報名或放棄重報）';
         banner.classList.remove('hidden');
         fieldsWrap.classList.remove('hidden');
         closedBox.classList.add('hidden');
@@ -1710,7 +1748,7 @@
       if (titleInput && document.activeElement !== titleInput && !titleInput.dataset.dirty) titleInput.value = title;
       if (orgInput && document.activeElement !== orgInput && !orgInput.dataset.dirty) orgInput.value = org;
       if (modeSelect && document.activeElement !== modeSelect && !modeSelect.dataset.dirty) modeSelect.value = mode;
-      if (deadlineInput && document.activeElement !== deadlineInput && !deadlineInput.dataset.dirty) deadlineInput.value = deadline;
+      if (deadlineInput && document.activeElement !== deadlineInput && !deadlineInput.dataset.dirty) deadlineInput.value = parseDeadlineInfo(deadline).inputVal;
 
       applyModeVisibility();
       updateRegisterDeadlineUI();
@@ -4260,7 +4298,7 @@
           titleInput.value = res.config.eventTitle || DEFAULT_CONFIG.eventTitle;
           orgInput.value = res.config.organizer || DEFAULT_CONFIG.organizer;
           modeSelect.value = res.config.systemMode || DEFAULT_CONFIG.systemMode;
-          if (deadlineInput) deadlineInput.value = res.config.regDeadline || '';
+          if (deadlineInput) deadlineInput.value = parseDeadlineInfo(res.config.regDeadline || '').inputVal;
         }
 
         adminStagesCache = res.stages || [];
