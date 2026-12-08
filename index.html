@@ -751,7 +751,7 @@
           </div>
           <div class="form-group">
             <label for="regEmpId">員工編號</label>
-            <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：012345）" autocomplete="off">
+            <input id="regEmpId" class="form-control" type="text" placeholder="輸入員工編號（如：012345）" autocomplete="off">
           </div>
           <div class="form-group">
             <label for="regEmail">Email（接收活動提醒與新 QR Code）</label>
@@ -775,7 +775,7 @@
           </button>
         </div>
 
-        <!-- 報名截止後，已報名同仁仍可用工號查詢通行證或放棄報名 -->
+        <!-- 報名截止後，已報名同仁仍可用員工編號查詢通行證或放棄報名 -->
         <div id="regClosedLookupBox" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
           <div style="font-weight:800; color:#334155; margin-bottom:8px;">🔍 已報名同仁查詢通行證／放棄報名</div>
           <div style="display:flex; gap:8px;">
@@ -835,7 +835,7 @@
 
         <div class="tab-row">
           <button id="tabNewReg" class="tab-btn active" onclick="switchLockTab('new')">尚未報到（新加入）</button>
-          <button id="tabQuickLogin" class="tab-btn" onclick="switchLockTab('quick')">已報到（工號找回）</button>
+          <button id="tabQuickLogin" class="tab-btn" onclick="switchLockTab('quick')">已報到（員工編號找回）</button>
         </div>
 
         <div id="lockNewPanel">
@@ -1078,7 +1078,7 @@
           <div id="scanFlashBox" class="scan-flash scan-flash-dup">準備就緒，請掃描同仁 QR Code...</div>
 
           <div style="display:flex; gap:8px; margin-top:10px;">
-            <input id="manualEmpInput" class="form-control" style="padding:10px; font-size:0.95rem;" type="text" placeholder="手動輸入工號補登（如 E001）">
+            <input id="manualEmpInput" class="form-control" style="padding:10px; font-size:0.95rem;" type="text" placeholder="手動輸入員工編號補登（如 E001）">
             <button class="btn btn-accent btn-sm" onclick="handleManualBoardByInput()">手動補登</button>
           </div>
         </div>
@@ -1118,10 +1118,10 @@
           <div id="missingListBox" class="passenger-list"></div>
         </div>
 
-        <!-- 現場輸入工號直接補寄 QR Code（雲端直接寄送＋公司信箱 Outlook／簡訊） -->
+        <!-- 現場輸入員工編號直接補寄 QR Code（雲端直接寄送＋公司信箱 Outlook／簡訊） -->
         <div style="margin-top:16px; background:#f0f9ff; border:2px solid #7dd3fc; border-radius:14px; padding:14px;">
           <div style="font-weight:900; color:#0369a1; font-size:1.02rem; margin-bottom:6px;">
-            📩 現場輸入工號補寄個人 QR Code
+            📩 現場輸入員工編號補寄個人 QR Code
           </div>
           <div class="muted" style="margin-bottom:8px;">
             同仁若忘記帶或找不到 QR Code，輸入員工編號並點選<strong>「🔍 Teams 或信箱寄送 QR Code」</strong>即可展開寄送選項。
@@ -1708,7 +1708,7 @@
       const displayTime = info.displayText || activeRegDeadline;
       if (isRegDeadlinePassed()) {
         banner.className = 'alert alert-danger';
-        banner.innerHTML = '⛔ <strong>報名已截止</strong>（截止時間：' + escapeHtml(displayTime) + '）<br>目前已無法新增報名；若您已完成報名欲放棄參加，請由下方輸入工號查詢後點選「放棄報名」。';
+        banner.innerHTML = '⛔ <strong>報名已截止</strong>（截止時間：' + escapeHtml(displayTime) + '）<br>目前已無法新增報名；若您已完成報名欲放棄參加，請由下方輸入員工編號查詢後點選「放棄報名」。';
         banner.classList.remove('hidden');
         fieldsWrap.classList.add('hidden');
         closedBox.classList.remove('hidden');
@@ -2044,7 +2044,7 @@
     }
 
     /**
-     * 產生純英數格式的專屬通行證編碼（PASS|工號||出發地代碼）
+     * 產生純英數格式的專屬通行證編碼（PASS|員工編號||出發地代碼）
      * 不含中文字元，徹底避免 qrcodejs 長度過長錯誤，且相容舊版格式、掃描更快更準
      */
     function buildPersonalPassPayload(empId, depCode) {
@@ -2420,7 +2420,7 @@
         btn.disabled = false;
         btn.textContent = '查詢';
         if (!res || !res.isRegistered) {
-          errBox.textContent = '查無工號「' + empId + '」的報名紀錄。';
+          errBox.textContent = '查無員工編號「' + empId + '」的報名紀錄。';
           errBox.classList.remove('hidden');
           return;
         }
@@ -2660,7 +2660,7 @@
         );
         btn.disabled = false;
         btn.textContent = '⚡ 一秒找回進度並綁定手機';
-        if (!res || !res.success) { errBox.textContent = (res && res.message) || '找不到此工號。'; errBox.classList.remove('hidden'); return; }
+        if (!res || !res.success) { errBox.textContent = (res && res.message) || '找不到此員工編號。'; errBox.classList.remove('hidden'); return; }
         saveLocalUser({ empId: res.empId, empName: res.empName, totalCorrect: res.totalCorrect, totalQuestions: res.totalQuestions });
         initStageView();
       } catch (err) {
@@ -3411,7 +3411,7 @@
 
       if (typeof Html5Qrcode === 'undefined') {
         document.getElementById('scanFlashBox').className = 'scan-flash scan-flash-err';
-        document.getElementById('scanFlashBox').textContent = '⚠️ 掃描模組載入中，請使用下方「手動輸入工號」或重新整理頁面。';
+        document.getElementById('scanFlashBox').textContent = '⚠️ 掃描模組載入中，請使用下方「手動輸入員工編號」或重新整理頁面。';
         return;
       }
 
@@ -3866,7 +3866,7 @@
         if (sameEmpId(rcPassengers[i].empId, empId)) { person = rcPassengers[i]; break; }
       }
       if (!person) {
-        alert('查無工號「' + empId + '」的報名資料，請先點「立即同步」。');
+        alert('查無員工編號「' + empId + '」的報名資料，請先點「立即同步」。');
         return;
       }
 
@@ -3937,7 +3937,7 @@
       if (!empId) { alert('請輸入要補寄 QR Code 的員工編號！'); return; }
 
       box.classList.remove('hidden');
-      box.innerHTML = '<div class="alert alert-warning" style="margin:0;">⏳ 正在從雲端補寄專屬 QR Code 給工號 ' + escapeHtml(empId) + ' ...</div>';
+      box.innerHTML = '<div class="alert alert-warning" style="margin:0;">⏳ 正在從雲端補寄專屬 QR Code 給員工編號 ' + escapeHtml(empId) + ' ...</div>';
       if (btn) { btn.disabled = true; btn.textContent = '⏳ 補寄中...'; }
 
       const baseUrl = (window.location.origin + window.location.pathname).replace(/\?.*$/, '');
@@ -3950,7 +3950,7 @@
         if (btn) { btn.disabled = false; btn.textContent = '☁️ 雲端直接補寄 QR Code'; }
 
         if (!res || !res.success) {
-          box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ ' + escapeHtml((res && res.message) || '補寄失敗，請確認工號與 Email 是否正確。') + '</div>';
+          box.innerHTML = '<div class="alert alert-danger" style="margin:0;">❌ ' + escapeHtml((res && res.message) || '補寄失敗，請確認員工編號與 Email 是否正確。') + '</div>';
           return;
         }
         box.innerHTML =
@@ -3976,7 +3976,7 @@
       }
       box.classList.remove('hidden');
       if (!person) {
-        box.innerHTML = '<div class="alert alert-danger" style="margin:0;">查無工號「' + escapeHtml(empId) + '」的報名資料，請確認是否已報名或點「立即同步」。</div>';
+        box.innerHTML = '<div class="alert alert-danger" style="margin:0;">查無員工編號「' + escapeHtml(empId) + '」的報名資料，請確認是否已報名或點「立即同步」。</div>';
         return;
       }
 
@@ -4028,7 +4028,7 @@
       if (!person) {
         playScanTone('dup');
         flash.className = 'scan-flash scan-flash-err';
-        flash.textContent = '❌ 無法辨識 QR Code（查無工號 ' + empId + ' 的報名資料）';
+        flash.textContent = '❌ 無法辨識 QR Code（查無員工編號 ' + empId + ' 的報名資料）';
         if (fromCameraScan) {
           showScanErrorModal(
             '無法辨識 QR Code',
@@ -4037,7 +4037,7 @@
             '<div class="muted" style="margin-top:6px;">請確認同仁是否已完成線上報名，或先點「立即同步」更新名單。</div>'
           );
         } else {
-          alert('❌ 無法辨識 QR Code（查無工號「' + empId + '」的報名資料）');
+          alert('❌ 無法辨識 QR Code（查無員工編號「' + empId + '」的報名資料）');
         }
         return;
       }
