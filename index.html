@@ -737,38 +737,53 @@
     <div id="viewRegister" class="hidden">
       <div id="registerFormCard" class="card">
         <h2 class="card-title" id="regFormTitle">📝 線上報名＆領取報到 QR Code</h2>
-        <div class="alert alert-info" style="margin-top:0;" id="regFormHint">
-          請使用<strong>一般瀏覽器</strong>開啟（勿開無痕模式），送出後立即產生個人報到 QR Code。
+        <div id="regDeadlineBanner" class="alert alert-warning hidden" style="margin-top:0;"></div>
+        <div id="regCancelNotice" class="alert alert-success hidden" style="margin-top:0;"></div>
+
+        <div id="regFormFieldsWrap">
+          <div class="alert alert-info" style="margin-top:0;" id="regFormHint">
+            請使用<strong>一般瀏覽器</strong>開啟（勿開無痕模式），送出後立即產生個人報到 QR Code。
+          </div>
+
+          <div class="form-group">
+            <label for="regName">員工姓名</label>
+            <input id="regName" class="form-control" type="text" placeholder="輸入姓名（如：王小明）" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label for="regEmpId">員工編號</label>
+            <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：012345）" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email（接收活動提醒與新 QR Code）</label>
+            <input id="regEmail" class="form-control" type="email" placeholder="例如：name@cht.com.tw" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="regPhone">手機號碼（接收簡訊重寄 QR Code 用）</label>
+            <input id="regPhone" class="form-control" type="tel" placeholder="例如：0912345678" autocomplete="tel">
+          </div>
+
+          <!-- 多出發地點時自動顯示此選單 -->
+          <div id="regDepartureGroup" class="form-group hidden">
+            <label for="regDepartureSelect">📍 出發集合地點</label>
+            <select id="regDepartureSelect" class="form-control"></select>
+          </div>
+
+          <div id="regError" class="alert alert-danger hidden"></div>
+
+          <button id="btnRegister" class="btn btn-primary" onclick="handleRegister()">
+            🚀 送出報名並產生 QR Code
+          </button>
         </div>
 
-        <div class="form-group">
-          <label for="regName">員工姓名</label>
-          <input id="regName" class="form-control" type="text" placeholder="輸入姓名（如：王小明）" autocomplete="name">
+        <!-- 報名截止後，已報名同仁仍可用工號查詢通行證或放棄報名 -->
+        <div id="regClosedLookupBox" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
+          <div style="font-weight:800; color:#334155; margin-bottom:8px;">🔍 已報名同仁查詢通行證／放棄報名</div>
+          <div style="display:flex; gap:8px;">
+            <input id="regClosedEmpId" class="form-control" type="text" placeholder="輸入您的員工編號（如：012345）" style="flex:1;">
+            <button id="btnClosedLookup" class="btn btn-outline btn-sm" onclick="handleClosedLookup()">查詢</button>
+          </div>
+          <div id="regClosedError" class="alert alert-danger hidden"></div>
         </div>
-        <div class="form-group">
-          <label for="regEmpId">員工編號</label>
-          <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：012345）" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="regEmail">Email（接收活動提醒與新 QR Code）</label>
-          <input id="regEmail" class="form-control" type="email" placeholder="例如：name@cht.com.tw" autocomplete="email">
-        </div>
-        <div class="form-group">
-          <label for="regPhone">手機號碼（接收簡訊重寄 QR Code 用）</label>
-          <input id="regPhone" class="form-control" type="tel" placeholder="例如：0912345678" autocomplete="tel">
-        </div>
-
-        <!-- 多出發地點時自動顯示此選單 -->
-        <div id="regDepartureGroup" class="form-group hidden">
-          <label for="regDepartureSelect">📍 出發集合地點</label>
-          <select id="regDepartureSelect" class="form-control"></select>
-        </div>
-
-        <div id="regError" class="alert alert-danger hidden"></div>
-
-        <button id="btnRegister" class="btn btn-primary" onclick="handleRegister()">
-          🚀 送出報名並產生 QR Code
-        </button>
       </div>
 
       <div id="registerDoneCard" class="card hidden">
@@ -799,6 +814,9 @@
           </button>
           <button id="btnChangeDeparture" class="btn btn-ghost mt-10 hidden" onclick="handleChangeMyDeparture()">
             📍 更改出發地點
+          </button>
+          <button id="btnCancelRegistration" class="btn btn-danger mt-10" onclick="handleCancelRegistration()">
+            ❌ 放棄報名
           </button>
           <button class="btn btn-ghost mt-10" onclick="logoutUser()">
             🔄 切換其他同仁
@@ -1162,6 +1180,13 @@
           <label for="cfgOrganizer">主辦單位（顯示於主題下方）</label>
           <input id="cfgOrganizer" class="form-control" type="text" placeholder="例如：高雄營運處第一企業客戶科">
         </div>
+        <div class="form-group">
+          <label for="cfgRegDeadline">⏰ 報名截止時間（留空代表不限時間；截止後無法新報名，但仍可放棄報名）</label>
+          <div style="display:flex; gap:8px;">
+            <input id="cfgRegDeadline" class="form-control" type="datetime-local" style="flex:1;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="clearDeadlineInput()">清除</button>
+          </div>
+        </div>
 
         <div id="cfgMsg" class="alert hidden"></div>
 
@@ -1365,10 +1390,12 @@
     const DEFAULT_CONFIG = {
       eventTitle: '員工旅遊手機闖關競賽',
       organizer: '高雄營運處第一企業客戶科',
-      systemMode: 'checkin'
+      systemMode: 'checkin',
+      regDeadline: ''
     };
 
     let activeSystemMode = DEFAULT_CONFIG.systemMode;
+    let activeRegDeadline = '';
     let cachedDepartureStops = [];
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1620,12 +1647,50 @@
     }
 
     /* ==================== 活動主題、主辦單位與系統模式套用 ==================== */
+    function isRegDeadlinePassed() {
+      if (!activeRegDeadline) return false;
+      const iso = activeRegDeadline.length === 16 ? (activeRegDeadline + ':00+08:00') : activeRegDeadline;
+      const ts = Date.parse(iso);
+      return !isNaN(ts) && Date.now() > ts;
+    }
+
+    function updateRegisterDeadlineUI() {
+      const banner = document.getElementById('regDeadlineBanner');
+      const fieldsWrap = document.getElementById('regFormFieldsWrap');
+      const closedBox = document.getElementById('regClosedLookupBox');
+      if (!banner || !fieldsWrap || !closedBox) return;
+
+      if (!activeRegDeadline) {
+        banner.classList.add('hidden');
+        fieldsWrap.classList.remove('hidden');
+        closedBox.classList.add('hidden');
+        return;
+      }
+
+      const displayTime = activeRegDeadline.replace('T', ' ');
+      if (isRegDeadlinePassed()) {
+        banner.className = 'alert alert-danger';
+        banner.innerHTML = '⛔ <strong>報名已截止</strong>（截止時間：' + escapeHtml(displayTime) + '）<br>目前已無法新增報名；若您已完成報名欲放棄參加，請由下方輸入工號查詢後點選「放棄報名」。';
+        banner.classList.remove('hidden');
+        fieldsWrap.classList.add('hidden');
+        closedBox.classList.remove('hidden');
+      } else {
+        banner.className = 'alert alert-warning';
+        banner.innerHTML = '⏰ <strong>報名截止時間：' + escapeHtml(displayTime) + '</strong>（截止前可隨時報名或放棄重報）';
+        banner.classList.remove('hidden');
+        fieldsWrap.classList.remove('hidden');
+        closedBox.classList.add('hidden');
+      }
+    }
+
     function applyEventConfig(cfg) {
       if (!cfg) return;
       const title = (cfg.eventTitle || '').trim() || DEFAULT_CONFIG.eventTitle;
       const org = (cfg.organizer || '').trim() || DEFAULT_CONFIG.organizer;
       const mode = (cfg.systemMode === 'full' || cfg.systemMode === 'checkin') ? cfg.systemMode : DEFAULT_CONFIG.systemMode;
+      const deadline = (cfg.regDeadline !== undefined && cfg.regDeadline !== null) ? String(cfg.regDeadline).trim() : '';
       activeSystemMode = mode;
+      activeRegDeadline = deadline;
 
       document.title = title;
       document.getElementById('headerTitle').textContent = title;
@@ -1635,17 +1700,20 @@
       updateDynamicPwaManifest(title, title);
 
       try {
-        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ eventTitle: title, organizer: org, systemMode: mode }));
+        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ eventTitle: title, organizer: org, systemMode: mode, regDeadline: deadline }));
       } catch (e) {}
 
       const titleInput = document.getElementById('cfgEventTitle');
       const orgInput = document.getElementById('cfgOrganizer');
       const modeSelect = document.getElementById('cfgSystemMode');
+      const deadlineInput = document.getElementById('cfgRegDeadline');
       if (titleInput && document.activeElement !== titleInput && !titleInput.dataset.dirty) titleInput.value = title;
       if (orgInput && document.activeElement !== orgInput && !orgInput.dataset.dirty) orgInput.value = org;
       if (modeSelect && document.activeElement !== modeSelect && !modeSelect.dataset.dirty) modeSelect.value = mode;
+      if (deadlineInput && document.activeElement !== deadlineInput && !deadlineInput.dataset.dirty) deadlineInput.value = deadline;
 
       applyModeVisibility();
+      updateRegisterDeadlineUI();
     }
 
     function applyModeVisibility() {
@@ -2145,6 +2213,10 @@
     }
 
     async function handleRegister() {
+      if (isRegDeadlinePassed()) {
+        updateRegisterDeadlineUI();
+        return;
+      }
       const name = document.getElementById('regName').value.trim();
       const empId = document.getElementById('regEmpId').value.trim();
       const email = (document.getElementById('regEmail') ? document.getElementById('regEmail').value.trim() : '');
@@ -2244,14 +2316,105 @@
       }
     }
 
+    async function handleCancelRegistration() {
+      const user = getLocalUser();
+      if (!user || !user.empId) return;
+
+      const msg = isRegDeadlinePassed()
+        ? '確定要放棄報名嗎？\n\n⚠️ 目前已超過報名截止時間，放棄報名後將無法再重新報名！'
+        : '確定要放棄報名嗎？\n\n放棄後您的報名資料與專屬 QR Code 將會移除。\n（在報名截止前，重新掃描報名連結仍可再度報名）';
+      if (!confirm(msg)) return;
+
+      const btn = document.getElementById('btnCancelRegistration');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在取消報名...'; }
+
+      try {
+        const res = await apiPost({
+          action: 'cancelRegistration',
+          empId: user.empId,
+          deviceId: DEVICE_ID
+        });
+        if (btn) { btn.disabled = false; btn.textContent = '❌ 放棄報名'; }
+
+        if (!res || !res.success) {
+          alert((res && res.message) || '放棄報名失敗，請稍後再試。');
+          return;
+        }
+
+        clearLocalUser();
+        directPassEmpId = '';
+        stopPassClock();
+        document.getElementById('regName').value = '';
+        document.getElementById('regEmpId').value = '';
+        updateUserBar('', '');
+        document.getElementById('registerFormCard').classList.remove('hidden');
+        document.getElementById('registerDoneCard').classList.add('hidden');
+        updateRegisterDeadlineUI();
+
+        const notice = document.getElementById('regCancelNotice');
+        if (notice) {
+          notice.textContent = '✅ ' + (res.message || '您已成功放棄報名！');
+          notice.classList.remove('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.textContent = '❌ 放棄報名'; }
+        alert('連線錯誤：' + err.message);
+      }
+    }
+
+    async function handleClosedLookup() {
+      const empInput = document.getElementById('regClosedEmpId');
+      const errBox = document.getElementById('regClosedError');
+      const btn = document.getElementById('btnClosedLookup');
+      const empId = empInput ? empInput.value.trim().toUpperCase() : '';
+      if (!empId) {
+        errBox.textContent = '請輸入您的員工編號！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '查詢中...';
+
+      try {
+        const res = await apiGet({ action: 'session', empId: empId, deviceId: '' });
+        btn.disabled = false;
+        btn.textContent = '查詢';
+        if (!res || !res.isRegistered) {
+          errBox.textContent = '查無工號「' + empId + '」的報名紀錄。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        saveLocalUser({
+          empId: res.empId,
+          empName: res.empName,
+          departureCode: res.departureCode || '',
+          departureName: res.departureName || '',
+          totalCorrect: res.totalCorrect,
+          totalQuestions: res.totalQuestions
+        });
+        showRegisteredPassUI(res);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '查詢';
+        errBox.textContent = '查詢失敗：' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
     function logoutUser() {
       clearLocalUser();
+      directPassEmpId = '';
       stopPassClock();
       document.getElementById('regName').value = '';
       document.getElementById('regEmpId').value = '';
+      const notice = document.getElementById('regCancelNotice');
+      if (notice) notice.classList.add('hidden');
       updateUserBar('', '');
       document.getElementById('registerFormCard').classList.remove('hidden');
       document.getElementById('registerDoneCard').classList.add('hidden');
+      updateRegisterDeadlineUI();
     }
 
     /* ==================== 2. 各關卡答題頁 ==================== */
@@ -3768,23 +3931,6 @@
       for (let i = 0; i < rcPassengers.length; i++) {
         if (sameEmpId(rcPassengers[i].empId, empId)) { person = rcPassengers[i]; break; }
       }
-
-      if (!person) {
-        playScanTone('dup');
-        flash.className = 'scan-flash scan-flash-err';
-        flash.textContent = '❌ 無法辨識 QR Code（查無工號 ' + empId + ' 的報名資料）';
-        if (fromCameraScan) {
-          showScanErrorModal(
-            '無法辨識 QR Code',
-            '<div class="emp-big" style="color:#dc2626;">無法辨識 QR Code</div>' +
-            '<div>查無此報名資料，系統不會自動新增。</div>' +
-            '<div class="muted" style="margin-top:6px;">請確認同仁是否已完成線上報名，或先點「立即同步」更新名單。</div>'
-          );
-        } else {
-          alert('❌ 無法辨識 QR Code（查無工號「' + empId + '」的報名資料）');
-        }
-        return;
-      }
       box.classList.remove('hidden');
       if (!person) {
         box.innerHTML = '<div class="alert alert-danger" style="margin:0;">查無工號「' + escapeHtml(empId) + '」的報名資料，請確認是否已報名或點「立即同步」。</div>';
@@ -3833,7 +3979,24 @@
 
       let person = null;
       for (let i = 0; i < rcPassengers.length; i++) {
-        if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
+        if (sameEmpId(rcPassengers[i].empId, empId)) { person = rcPassengers[i]; break; }
+      }
+
+      if (!person) {
+        playScanTone('dup');
+        flash.className = 'scan-flash scan-flash-err';
+        flash.textContent = '❌ 無法辨識 QR Code（查無工號 ' + empId + ' 的報名資料）';
+        if (fromCameraScan) {
+          showScanErrorModal(
+            '無法辨識 QR Code',
+            '<div class="emp-big" style="color:#dc2626;">無法辨識 QR Code</div>' +
+            '<div>查無此報名資料，系統不會自動新增。</div>' +
+            '<div class="muted" style="margin-top:6px;">請確認同仁是否已完成線上報名，或先點「立即同步」更新名單。</div>'
+          );
+        } else {
+          alert('❌ 無法辨識 QR Code（查無工號「' + empId + '」的報名資料）');
+        }
+        return;
       }
 
       let targetStopCode = stop.code;
@@ -4077,12 +4240,15 @@
       const titleInput = document.getElementById('cfgEventTitle');
       const orgInput = document.getElementById('cfgOrganizer');
       const modeSelect = document.getElementById('cfgSystemMode');
+      const deadlineInput = document.getElementById('cfgRegDeadline');
       titleInput.dataset.dirty = '';
       orgInput.dataset.dirty = '';
       modeSelect.dataset.dirty = '';
+      if (deadlineInput) deadlineInput.dataset.dirty = '';
       titleInput.oninput = function () { titleInput.dataset.dirty = '1'; };
       orgInput.oninput = function () { orgInput.dataset.dirty = '1'; };
       modeSelect.onchange = function () { modeSelect.dataset.dirty = '1'; };
+      if (deadlineInput) deadlineInput.oninput = function () { deadlineInput.dataset.dirty = '1'; };
 
       try {
         const res = await apiGet({ action: 'admin' });
@@ -4094,6 +4260,7 @@
           titleInput.value = res.config.eventTitle || DEFAULT_CONFIG.eventTitle;
           orgInput.value = res.config.organizer || DEFAULT_CONFIG.organizer;
           modeSelect.value = res.config.systemMode || DEFAULT_CONFIG.systemMode;
+          if (deadlineInput) deadlineInput.value = res.config.regDeadline || '';
         }
 
         adminStagesCache = res.stages || [];
@@ -4110,13 +4277,20 @@
       }
     }
 
+    function clearDeadlineInput() {
+      const el = document.getElementById('cfgRegDeadline');
+      if (el) { el.value = ''; el.dataset.dirty = '1'; }
+    }
+
     async function handleSaveConfig() {
       const titleInput = document.getElementById('cfgEventTitle');
       const orgInput = document.getElementById('cfgOrganizer');
       const modeSelect = document.getElementById('cfgSystemMode');
+      const deadlineInput = document.getElementById('cfgRegDeadline');
       const eventTitle = titleInput.value.trim();
       const organizer = orgInput.value.trim();
       const systemMode = modeSelect.value;
+      const regDeadline = deadlineInput ? deadlineInput.value.trim() : '';
       const msgBox = document.getElementById('cfgMsg');
       const btn = document.getElementById('btnSaveConfig');
 
@@ -4135,7 +4309,8 @@
           action: 'saveConfig',
           eventTitle: eventTitle,
           organizer: organizer,
-          systemMode: systemMode
+          systemMode: systemMode,
+          regDeadline: regDeadline
         });
         btn.disabled = false;
         btn.textContent = '💾 儲存設定並同步至所有手機';
@@ -4149,7 +4324,8 @@
         titleInput.dataset.dirty = '';
         orgInput.dataset.dirty = '';
         modeSelect.dataset.dirty = '';
-        applyEventConfig(res.config || { eventTitle: eventTitle, organizer: organizer, systemMode: systemMode });
+        if (deadlineInput) deadlineInput.dataset.dirty = '';
+        applyEventConfig(res.config || { eventTitle: eventTitle, organizer: organizer, systemMode: systemMode, regDeadline: regDeadline });
         renderStaffAppInstallCards();
         renderAdminQRCodes();
         msgBox.className = 'alert alert-success';
