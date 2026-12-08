@@ -754,17 +754,17 @@
             <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：012345）" autocomplete="off">
           </div>
           <div class="form-group">
-            <label for="regEmail">Email</label>
+            <label for="regEmail">Email（接收活動提醒與新 QR Code）</label>
             <input id="regEmail" class="form-control" type="email" placeholder="例如：name@cht.com.tw" autocomplete="email">
           </div>
           <div class="form-group">
-            <label for="regPhone">手機號碼</label>
+            <label for="regPhone">手機號碼（接收簡訊重寄 QR Code 用）</label>
             <input id="regPhone" class="form-control" type="tel" placeholder="例如：0912345678" autocomplete="tel">
           </div>
 
           <!-- 多出發地點時自動顯示此選單 -->
           <div id="regDepartureGroup" class="form-group hidden">
-            <label for="regDepartureSelect">📍 集合地點</label>
+            <label for="regDepartureSelect">📍 出發集合地點</label>
             <select id="regDepartureSelect" class="form-control"></select>
           </div>
 
@@ -775,7 +775,7 @@
           </button>
         </div>
 
-        <!-- 報名截止後，已報名同仁仍可用員工編號查詢通行證或放棄報名 -->
+        <!-- 報名截止後，已報名同仁仍可用工號查詢通行證或放棄報名 -->
         <div id="regClosedLookupBox" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
           <div style="font-weight:800; color:#334155; margin-bottom:8px;">🔍 已報名同仁查詢通行證／放棄報名</div>
           <div style="display:flex; gap:8px;">
@@ -2969,7 +2969,9 @@
     function mergeServerPassengers(serverPassengers) {
       const map = {};
       (serverPassengers || []).forEach(function (p) {
-        map[p.empId] = Object.assign({}, p);
+        map[p.empId] = Object.assign({}, p, {
+          checkedStops: Object.assign({}, p.checkedStops || {})
+        });
       });
       const localUnconfirmed = inFlightBoardBatch.concat(pendingBoardQueue);
       localUnconfirmed.forEach(function (q) {
@@ -2981,6 +2983,8 @@
           }
         }
         const prev = map[matchKey] || {};
+        const mergedStops = Object.assign({}, prev.checkedStops || {});
+        if (q.stopCode) mergedStops[q.stopCode] = q.clientTime || '已點名';
         map[matchKey] = Object.assign({}, prev, {
           empId: prev.empId || q.empId,
           empName: prev.empName || q.empName,
@@ -2988,7 +2992,8 @@
           departureName: q.updateDepartureName || prev.departureName || '',
           busStatus: '已上車',
           lastStopCode: q.stopCode,
-          lastStopInfo: q.stopName + ' 已報到 ' + q.clientTime + ' (' + q.deviceLabel + ')'
+          lastStopInfo: q.stopName + ' 已報到 ' + q.clientTime + ' (' + q.deviceLabel + ')',
+          checkedStops: mergedStops
         });
       });
       rcPassengers = Object.keys(map).map(function (k) { return map[k]; });
@@ -4067,10 +4072,11 @@
           updateDepartureCode = regCode;
           updateDepartureName = regName;
         } else {
-          if (person.busStatus === '已上車') {
+          const alreadyAtReg = (person.checkedStops && person.checkedStops[regCode]) || person.busStatus === '已上車';
+          if (alreadyAtReg) {
             playScanTone('dup');
             flash.className = 'scan-flash scan-flash-dup';
-            flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 已經完成過報到囉！';
+            flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 在「' + regName + '」已經完成過報到囉！（不需重複點名）';
             if (fromCameraScan) {
               showScanConfirmModal(true, person.empId, person.empName, regName, nowTime, '');
             }
@@ -4082,6 +4088,8 @@
             updateDepartureCode = regCode;
             updateDepartureName = regName;
           }
+          person.checkedStops = person.checkedStops || {};
+          person.checkedStops[regCode] = nowTime;
           person.busStatus = '已上車';
           person.lastStopCode = regCode;
           person.lastStopInfo = regName + ' 已報到 ' + nowTime + ' (' + devLabel + ')';
@@ -4091,11 +4099,13 @@
         const origDepCode = (person && person.departureCode) || fallbackDepCode || '';
         const origDepName = (person && person.departureName) || lookupStopNameByCode(origDepCode) || origDepCode;
 
-        // 1. 先檢查是否已於本站報到過
-        if (person && person.busStatus === '已上車' && person.lastStopCode === stop.code) {
+        // 1. 先檢查是否已於本站點名完成（即使中間去過其他站再回來，也不重複點名）
+        const alreadyDoneAtStop = (person.checkedStops && person.checkedStops[stop.code]) ||
+          (person.busStatus === '已上車' && person.lastStopCode === stop.code);
+        if (alreadyDoneAtStop) {
           playScanTone('dup');
           flash.className = 'scan-flash scan-flash-dup';
-          flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 在本站已經點過名囉！';
+          flash.textContent = 'ℹ️ ' + person.empId + ' ' + person.empName + ' 在「' + stop.name + '」已完成點名（不需重複點名）！';
           if (fromCameraScan) {
             showScanConfirmModal(true, person.empId, person.empName, stop.name, nowTime, '');
           }
@@ -4148,6 +4158,8 @@
             updateDepartureCode = stop.code;
             updateDepartureName = stop.name;
           }
+          person.checkedStops = person.checkedStops || {};
+          person.checkedStops[stop.code] = nowTime;
           person.busStatus = '已上車';
           person.lastStopCode = stop.code;
           person.lastStopInfo = stop.name + ' 已報到 ' + nowTime + ' (' + devLabel + ')';
@@ -4228,12 +4240,12 @@
       scopedPassengers.forEach(function (p) {
         const isBoardedAtCurrent = stop.isAllAuto
           ? (p.busStatus === '已上車')
-          : (p.busStatus === '已上車' && (!p.lastStopCode || p.lastStopCode === stop.code));
+          : (Boolean(p.checkedStops && p.checkedStops[stop.code]) || (p.busStatus === '已上車' && p.lastStopCode === stop.code));
         if (isBoardedAtCurrent) boarded.push(p);
         else missing.push(p);
       });
 
-      document.getElementById('kpiTotalLbl').textContent = (cohortCode === 'ALL') ? '全體報名人數' : '本點應到人數';
+      document.getElementById('kpiTotalLbl').textContent = (cohortCode === 'ALL') ? '全體應到人數' : '本點應到人數';
       document.getElementById('kpiTotal').textContent = scopedPassengers.length;
       document.getElementById('kpiBoarded').textContent = boarded.length;
       document.getElementById('kpiMissing').textContent = missing.length;
@@ -4262,9 +4274,13 @@
       } else {
         boardedBox.innerHTML = boarded.map(function (p) {
           const depTag = p.departureName ? ('<span class="dep-pill">' + escapeHtml(p.departureName) + '</span>') : '';
+          const stopTime = (!stop.isAllAuto && p.checkedStops && p.checkedStops[stop.code]) ? p.checkedStops[stop.code] : '';
+          const statusLabel = stopTime
+            ? ('✅ 已完成「' + stop.name + '」點名（' + stopTime + '）')
+            : ('✅ 報到成功（' + (p.lastStopInfo || '已報到') + '）');
           return '<div class="passenger-item boarded">' +
             '<div><strong>' + escapeHtml(p.empId) + '　' + escapeHtml(p.empName) + '</strong>' + depTag + '</div>' +
-            '<div class="muted" style="color:#166534; font-weight:700;">✅ 報到成功（' + escapeHtml(p.lastStopInfo || '已報到') + '）</div>' +
+            '<div class="muted" style="color:#166534; font-weight:700;">' + escapeHtml(statusLabel) + '</div>' +
           '</div>';
         }).join('');
       }
