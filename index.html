@@ -3889,10 +3889,24 @@
         if ((preferMode === 'mobile' || (preferMode !== 'outlook' && isMobile)) && navigator.share && navigator.canShare) {
           const pngFile = new File([card.blob], card.filename, { type: 'image/png' });
           if (navigator.canShare({ files: [pngFile] })) {
-            const shareText = '收件人：' + (person.email || '') + '\n' +
+            // 自動複製收件者 Email 到剪貼簿（手機原生分享面板受限於系統規範無法自動填入 Outlook 收件者，複製後可直接貼上）
+            if (person.email) {
+              try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  await navigator.clipboard.writeText(person.email);
+                } else {
+                  fallbackCopyText(person.email);
+                }
+              } catch (e) {
+                try { fallbackCopyText(person.email); } catch (e2) {}
+              }
+            }
+            const shareText = subject + '\n' +
               person.empName + '（' + person.empId + '）您好，附件為您的個人專屬報到 QR Code 圖檔（出發地點：' + depText + '），抵達現場直接出示此圖即可掃描報到！';
             if (box) {
-              box.innerHTML = '<div class="alert alert-success" style="margin:0;">✅ 已備妥專屬 QR Code 圖檔！請在手機分享選單選擇您的郵件 App（Outlook／Mail）即可用您本人信箱直接寄出圖檔給 ' + escapeHtml(person.email || person.empName) + '。</div>';
+              box.innerHTML = '<div class="alert alert-success" style="margin:0;">✅ 已備妥專屬 QR Code 圖檔！' +
+                (person.email ? ('<br>📋 <strong>已自動複製收件人 Email（' + escapeHtml(person.email) + '）</strong>，開啟 Outlook 後在「收件者」欄位直接貼上即可！') : '') +
+                '</div>';
             }
             try {
               await navigator.share({ files: [pngFile], title: subject, text: shareText });
@@ -4005,7 +4019,8 @@
         '</div>' +
         '<div class="muted" style="margin-bottom:10px;">Email：' + escapeHtml(person.email || '未填寫') + '｜手機：' + escapeHtml(person.phone || '未填寫') + '</div>' +
         '<div style="display:flex; flex-direction:column; gap:8px;">' +
-          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">📱 Teams 或信箱寄送 QR Code（手機分享圖檔）</button>' +
+          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">📱 Teams 或信箱寄送 QR Code（附圖檔＋自動複製 Email）</button>' +
+          '<a class="btn btn-accent btn-sm" style="width:100%; text-decoration:none;" href="' + mailHref + '">📧 開啟 Outlook 自動帶入收件者與主旨（附通行證連結）</a>' +
           '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">☁️ 雲端直接補寄 QR 圖檔（免開信箱）</button>' +
           '<a class="btn btn-blue btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">💬 開啟手機簡訊補寄連結</a>' +
           '<button class="btn btn-ghost btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'outlook\')">💻 電腦 Outlook 寄送 QR 圖檔（本人信箱 .eml）</button>' +
