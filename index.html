@@ -1124,11 +1124,11 @@
             📩 現場輸入員工編號補寄個人 QR Code
           </div>
           <div class="muted" style="margin-bottom:8px;">
-            同仁若忘記帶或找不到 QR Code，輸入員工編號並點選<strong>「🔍 傳送 QR Code」</strong>即可展開寄送選項。
+            同仁若忘記帶或找不到 QR Code，輸入員工編號並點選<strong>「補送QR Code」</strong>即可展開寄送選項。
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <input id="rcResendEmpInput" class="form-control" style="flex:1; min-width:160px; padding:10px; font-size:0.95rem;" type="text" placeholder="輸入員工編號（如 012345）">
-            <button class="btn btn-primary btn-sm" onclick="handleLookupResendPass()">🔍 Teams或Line 傳送 QR Code</button>
+            <button class="btn btn-primary btn-sm" onclick="handleLookupResendPass()">補送QR Code</button>
             <button id="btnDirectCloudResend" class="btn btn-success btn-sm hidden" onclick="handleDirectCloudResendPass()">☁️ 雲端直接補寄 QR Code</button>
           </div>
           <div id="rcResendResultBox" class="hidden" style="margin-top:10px; background:#fff; border:1px solid #bae6fd; border-radius:12px; padding:12px;"></div>
@@ -4019,11 +4019,10 @@
         '</div>' +
         '<div class="muted" style="margin-bottom:10px;">Email：' + escapeHtml(person.email || '未填寫') + '｜手機：' + escapeHtml(person.phone || '未填寫') + '</div>' +
         '<div style="display:flex; flex-direction:column; gap:8px;">' +
-          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">📱 Teams 或 Line 寄送 QR Code（附圖檔）</button>' +
-          '<a class="btn btn-accent btn-sm" style="width:100%; text-decoration:none;" href="' + mailHref + '">📧 開啟 Outlook 寄送(附通行證連結）</a>' +
-          '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">☁️ 雲端直接補寄 QR 圖檔（免開信箱）</button>' +
-          '<a class="btn btn-blue btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">💬 開啟手機簡訊補寄連結</a>' +
-          '<button class="btn btn-ghost btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'outlook\')">💻 電腦 Outlook 寄送 QR 圖檔（本人信箱 .eml）</button>' +
+          '<button class="btn btn-primary btn-sm" style="width:100%;" onclick="sendPersonalQrImageViaLocalMail(\'' + escapeAttr(person.empId) + '\', \'mobile\')">Teams 或 Line傳送</button>' +
+          '<a class="btn btn-accent btn-sm" style="width:100%; text-decoration:none;" href="' + mailHref + '">Outlook傳送</a>' +
+          '<button class="btn btn-success btn-sm" style="width:100%;" onclick="handleDirectCloudResendPass(\'' + escapeAttr(person.empId) + '\')">雲端信箱傳送(外部信件)</button>' +
+          '<a class="btn btn-blue btn-sm" style="width:100%; text-decoration:none;" href="' + smsHref + '">手機簡訊傳送</a>' +
         '</div>';
     }
 
