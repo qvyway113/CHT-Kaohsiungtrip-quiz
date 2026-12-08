@@ -754,17 +754,17 @@
             <input id="regEmpId" class="form-control" type="text" placeholder="輸入工號（如：012345）" autocomplete="off">
           </div>
           <div class="form-group">
-            <label for="regEmail">Email（接收活動提醒與新 QR Code）</label>
+            <label for="regEmail">Email</label>
             <input id="regEmail" class="form-control" type="email" placeholder="例如：name@cht.com.tw" autocomplete="email">
           </div>
           <div class="form-group">
-            <label for="regPhone">手機號碼（接收簡訊重寄 QR Code 用）</label>
+            <label for="regPhone">手機號碼</label>
             <input id="regPhone" class="form-control" type="tel" placeholder="例如：0912345678" autocomplete="tel">
           </div>
 
           <!-- 多出發地點時自動顯示此選單 -->
           <div id="regDepartureGroup" class="form-group hidden">
-            <label for="regDepartureSelect">📍 出發集合地點</label>
+            <label for="regDepartureSelect">📍 集合地點</label>
             <select id="regDepartureSelect" class="form-control"></select>
           </div>
 
@@ -775,7 +775,7 @@
           </button>
         </div>
 
-        <!-- 報名截止後，已報名同仁仍可用工號查詢通行證或放棄報名 -->
+        <!-- 報名截止後，已報名同仁仍可用員工編號查詢通行證或放棄報名 -->
         <div id="regClosedLookupBox" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
           <div style="font-weight:800; color:#334155; margin-bottom:8px;">🔍 已報名同仁查詢通行證／放棄報名</div>
           <div style="display:flex; gap:8px;">
@@ -4233,7 +4233,7 @@
         else missing.push(p);
       });
 
-      document.getElementById('kpiTotalLbl').textContent = (cohortCode === 'ALL') ? '全體應到人數' : '本點應到人數';
+      document.getElementById('kpiTotalLbl').textContent = (cohortCode === 'ALL') ? '全體報名人數' : '本點應到人數';
       document.getElementById('kpiTotal').textContent = scopedPassengers.length;
       document.getElementById('kpiBoarded').textContent = boarded.length;
       document.getElementById('kpiMissing').textContent = missing.length;
