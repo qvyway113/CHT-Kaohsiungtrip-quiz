@@ -3301,6 +3301,30 @@
       modal.classList.remove('hidden');
     }
 
+    function showScanErrorModal(titleText, detailHtml) {
+      isScanModalOpen = true;
+      pendingWrongStopScan = null;
+      const modal = document.getElementById('scanConfirmModal');
+      const card = document.getElementById('scanConfirmCard');
+      const icon = document.getElementById('scanModalIcon');
+      const title = document.getElementById('scanModalTitle');
+      const detail = document.getElementById('scanModalDetail');
+      const okBtn = document.getElementById('btnScanModalOk');
+      const warnBtns = document.getElementById('scanModalWarnBtns');
+
+      card.className = 'scan-modal-card warn';
+      icon.textContent = '❌';
+      title.textContent = titleText || '無法辨識 QR Code';
+      detail.innerHTML = detailHtml || '<div>查無此報名資料，請確認同仁是否已完成線上報名。</div>';
+      okBtn.classList.remove('hidden');
+      okBtn.className = 'btn btn-danger';
+      warnBtns.classList.add('hidden');
+      document.getElementById('wrongStopFixBox').classList.add('hidden');
+      document.getElementById('btnSendSmsPass').classList.add('hidden');
+      document.getElementById('btnSendOutlookPass').classList.add('hidden');
+      modal.classList.remove('hidden');
+    }
+
     function showWrongStopConfirmModal(empId, empName, registeredStopName, currentStopName) {
       isScanModalOpen = true;
       const modal = document.getElementById('scanConfirmModal');
@@ -3742,7 +3766,24 @@
 
       let person = null;
       for (let i = 0; i < rcPassengers.length; i++) {
-        if (rcPassengers[i].empId === empId) { person = rcPassengers[i]; break; }
+        if (sameEmpId(rcPassengers[i].empId, empId)) { person = rcPassengers[i]; break; }
+      }
+
+      if (!person) {
+        playScanTone('dup');
+        flash.className = 'scan-flash scan-flash-err';
+        flash.textContent = '❌ 無法辨識 QR Code（查無工號 ' + empId + ' 的報名資料）';
+        if (fromCameraScan) {
+          showScanErrorModal(
+            '無法辨識 QR Code',
+            '<div class="emp-big" style="color:#dc2626;">無法辨識 QR Code</div>' +
+            '<div>查無此報名資料，系統不會自動新增。</div>' +
+            '<div class="muted" style="margin-top:6px;">請確認同仁是否已完成線上報名，或先點「立即同步」更新名單。</div>'
+          );
+        } else {
+          alert('❌ 無法辨識 QR Code（查無工號「' + empId + '」的報名資料）');
+        }
+        return;
       }
       box.classList.remove('hidden');
       if (!person) {
